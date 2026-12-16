@@ -1,8 +1,8 @@
 # 🏀 Basket 1 contre 1
 
 Jeu de basket en ligne **1 contre 1**, en français, dans un seul fichier `index.html` (aucun build).
-Graphisme 100 % canvas/CSS (arène en profondeur, foule en ola, écran géant, LED défilant, projecteurs, parquet avec reflets, joueurs animés, confettis, secousses et zooms), aucun asset externe.
-Responsive : téléphone, tablette (portrait et paysage) et desktop.
+Graphisme 100 % canvas/CSS (arène en profondeur, foule en ola avec pancartes, écran géant, LED défilant, projecteurs, halos, vignettage, parquet détaillé avec veines du bois, logo central et reflets, joueurs animés en détail, poussière au sol, confettis, secousses et zooms), aucun asset externe.
+Responsive et optimisé : téléphone, tablette (portrait et paysage) et desktop — arrière-plan statique pré-rendu en cache, qualité adaptative automatique selon les fps, `devicePixelRatio` plafonné selon l'écran, particules/foule adaptatives, zones sûres (encoche) et boutons tactiles grands pour les pouces.
 
 ## Deux modes de jeu
 
@@ -24,6 +24,8 @@ Vrai duel sur le **même demi-terrain**, les 2 joueurs ensemble à l'écran :
 - Déplacements, sauts, dribble ; tir avec **jauge de puissance** (maintenir puis relâcher, zone verte = tir parfait) : **2 points**, ou **3 points** si le tir part derrière la ligne des 3 points.
 - **Dunk** en sautant très près du panier (effet spectaculaire, ralenti + zoom).
 - Défense : **interception** (avec temps de recharge et risque d'échec) et **contre** en sautant près du tireur.
+- **🦘 Saut par-dessus l'adversaire** : en courant, un saut permet de passer par-dessus l'autre joueur (pose d'enjambée, annonce). En défense, sauter par-dessus le porteur de balle permet de **lui prendre la balle en plein saut** : automatiquement en le survolant de près, ou avec le bouton VOLER / touche E en l'air (rayon et chances augmentés). Spectaculaire mais pas automatique : probabilité selon la hauteur, la distance et la position du ballon en dribble, temps de recharge partagé avec l'interception au sol ; raté = on atterrit de l'autre côté et le porteur garde la balle. L'IA tente aussi l'interception aérienne et l'enjambée offensive, avec modération.
+- **💥 Poster dunk** : dunker avec le défenseur juste sous soi déclenche une annonce spéciale, ralenti et secousse renforcés.
 - Rebond et ramassage du ballon libre après un raté ; après un panier ou une sortie, **remise en jeu au centre** pour l'autre joueur.
 - **Horloge de possession de 20 s** : sinon, perte de balle.
 - Contrôles clavier : flèches ou A/D bouger, W/↑ sauter, maintenir Espace (ou S/↓) charger le tir et relâcher, E ou Maj voler/contrer.
@@ -41,7 +43,7 @@ Victoires, points et parties jouées des meilleurs joueurs sur la page d'accueil
 
 ## Technique
 
-- Front : HTML/CSS/JS vanilla, canvas 2D (net via `devicePixelRatio` plafonné, effets réduits sur petit écran), contrôles tactiles `touch-action: none`.
+- Front : HTML/CSS/JS vanilla, canvas 2D. Optimisations mobile/tablette : arrière-plan statique (fond, gradins, mur, parquet) **pré-rendu sur canvas hors-écran** et redessiné seulement au resize/changement de panier/qualité ; **qualité adaptative** (3 niveaux : foule, particules, reflets, vignettage) qui baisse si les fps chutent durablement et remonte ensuite, sans toucher au gameplay ; `devicePixelRatio` plafonné selon la largeur d'écran (téléphone 1,5 / tablette 1,75 / desktop 2 pour le terrain principal) ; caches LED/écran géant/vignettage, pas d'allocations dans les boucles chaudes ; contrôles tactiles `touch-action: none`, `env(safe-area-inset-*)`, paysage téléphone compact et astuce rotation en portrait.
 - Backend : [Supabase](https://supabase.com)
   - **Realtime** (presence + broadcast) sur le canal `basket-room-<code>` pour le salon (le mode choisi voyage dans la presence de l'hôte), le départ synchronisé et la revanche.
   - **Concours de tirs** : visée diffusée en throttlé (~11/s), chaque tir diffusé une fois et **rejoué par simulation locale déterministe** sur le mini-terrain adverse ; événements `score`/`miss`/`state` numérotés pour le score/combo autoritaires.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Basket 1 contre 1 — Le plus de points en 1 minute !</title>
-<meta name="description" content="Jeu de basket en ligne 1 contre 1 : dès que les 2 joueurs sont dans le salon, la partie démarre. 1 minute pour marquer le plus de points, combo de 3 = paniers à 3 points. Classement des meilleurs joueurs.">
+<title>Basket 1 contre 1 — Concours de tirs ou vrai match !</title>
+<meta name="description" content="Jeu de basket en ligne 1 contre 1 : concours de tirs d'1 minute (combo de 3 = paniers à 3 points) ou vrai match 1 contre 1 de 3 minutes sur le même terrain. Classement des meilleurs joueurs.">
 <style>
   :root{
     --orange:#f97316; --orange2:#ea580c; --dark:#160b02; --card:#fff7ed;
@@ -155,6 +155,38 @@
     .oppcourt{flex-basis:38%;}
     .hud .timer{flex-basis:92px;}
   }
+  /* ===== Choix de mode (cartes visuelles) ===== */
+  .modecards{display:flex;gap:12px;margin:16px 0 4px;}
+  .modecard{flex:1;min-width:0;cursor:pointer;text-align:left;border:3px solid #fed7aa;border-radius:16px;padding:16px 14px;color:#fff;position:relative;overflow:hidden;transition:transform .12s,border-color .12s,box-shadow .12s;font-family:inherit;}
+  .modecard::after{content:"";position:absolute;inset:0;background:radial-gradient(320px 140px at 85% -20%,rgba(255,255,255,.45),transparent 60%);pointer-events:none;}
+  .modecard.shootout{background:linear-gradient(150deg,#f97316,#c2410c 60%,#7c2d12);}
+  .modecard.duel{background:linear-gradient(150deg,#2563eb,#1e3a8a 55%,#111827);}
+  .modecard:hover{transform:translateY(-2px);}
+  .modecard.selected{border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.45),0 16px 30px rgba(0,0,0,.35);transform:translateY(-2px) scale(1.015);}
+  .modecard .mt{font-size:19px;font-weight:900;display:block;text-shadow:0 2px 6px rgba(0,0,0,.45);}
+  .modecard .md{font-size:13.5px;line-height:1.45;display:block;margin-top:6px;color:#ffedd5;font-weight:600;}
+  .modecard.duel .md{color:#dbeafe;}
+  .modecard .check{position:absolute;top:10px;right:12px;background:#fbbf24;color:#451a03;font-weight:900;border-radius:999px;padding:2px 10px;font-size:12px;opacity:0;transition:opacity .12s;z-index:1;}
+  .modecard.selected .check{opacity:1;}
+  .modebanner{text-align:center;font-weight:900;font-size:17px;margin:4px 0 10px;padding:10px 14px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#ea580c,#f97316,#ea580c);box-shadow:0 8px 20px rgba(234,88,12,.4);}
+  .modebanner.duel{background:linear-gradient(90deg,#1d4ed8,#2563eb,#1d4ed8);box-shadow:0 8px 20px rgba(37,99,235,.4);}
+  /* ===== Boutons tactiles du match ===== */
+  .touch-controls{display:none;gap:10px;margin-top:10px;align-items:stretch;}
+  body.duel-playing .touch-controls{display:flex;}
+  .tc-group{display:flex;gap:10px;flex:1;}
+  .tc-group.right{justify-content:flex-end;}
+  .tc-btn{flex:0 0 auto;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(17,24,39,.88) 65%);color:#fff;font-size:26px;font-weight:900;box-shadow:0 10px 22px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;font-family:inherit;}
+  .tc-btn small{display:block;font-size:10px;letter-spacing:.4px;color:#fde68a;}
+  .tc-btn:active,.tc-btn.pressed{background:radial-gradient(circle at 35% 30%,#fdba74,#ea580c 70%);transform:scale(.94);}
+  .tc-btn.shoot{width:92px;height:92px;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 68%);}
+  .tc-btn.shoot:active,.tc-btn.shoot.pressed{background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 70%);}
+  @media (pointer:fine) and (min-width:900px){ .touch-controls{display:none !important;} }
+  /* Transitions d'écran + annonces spectaculaires */
+  section{animation:screenin .35s ease-out;}
+  @keyframes screenin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .announce.blue{background:linear-gradient(180deg,#2563eb,#1e3a8a);border-color:#bfdbfe;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 34px rgba(37,99,235,.8);}
+  .announce.gold{background:linear-gradient(180deg,#f59e0b,#92400e);border-color:#fde68a;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 38px rgba(245,158,11,.9);}
+  .hud .p.possession{border-color:#22c55e;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 3px rgba(34,197,94,.4);}
   @media (max-width:599px){
     body{padding:10px 8px 30px;}
     .arena{flex-direction:column;gap:10px;}
@@ -171,6 +203,11 @@
     .players{flex-direction:column;}
     .sharelink{flex-direction:column;}
     .sharelink .btn{width:100%;}
+    .modecards{flex-direction:column;}
+    .tc-btn{width:62px;height:62px;font-size:22px;}
+    .tc-btn.shoot{width:78px;height:78px;}
+    .touch-controls{gap:7px;}
+    .tc-group{gap:7px;}
   }
 </style>
 </head>
@@ -178,7 +215,7 @@
 <div class="wrap">
   <header>
     <h1><span class="ball">🏀</span> Basket 1 contre 1</h1>
-    <p>Deux joueurs, une minute, le plus de points gagne — combo de 3 = paniers à 3 points 🔥</p>
+    <p>Concours de tirs ⚡ ou vrai match 1 contre 1 ⚔️ — que le meilleur gagne !</p>
   </header>
 
   <!-- ===== ACCUEIL ===== -->
@@ -187,6 +224,20 @@
     <label for="pseudo">Ton pseudo</label>
     <input type="text" id="pseudo" maxlength="16" placeholder="Ex : Mickael" autocomplete="nickname">
 
+    <label>Choisis ton mode de jeu</label>
+    <div class="modecards" role="radiogroup" aria-label="Mode de jeu">
+      <button type="button" class="modecard shootout selected" id="mode-shootout" role="radio" aria-checked="true">
+        <span class="check">✓ CHOISI</span>
+        <span class="mt">🏀 Concours de tirs</span>
+        <span class="md">1 minute, chacun son terrain, tu vois ton adversaire en direct. Combo de 3 = paniers à 3 points 🔥</span>
+      </button>
+      <button type="button" class="modecard duel" id="mode-duel" role="radio" aria-checked="false">
+        <span class="check">✓ CHOISI</span>
+        <span class="mt">⚔️ Match 1 contre 1</span>
+        <span class="md">Vrai duel de 3 minutes sur le même terrain : dribbles, tirs à 2 et 3 points, dunks, interceptions et contres !</span>
+      </button>
+    </div>
+
     <button class="btn" id="btn-create">➕ Créer un salon et inviter un joueur</button>
 
     <div class="or">— ou rejoindre un salon —</div>
@@ -194,7 +245,8 @@
     <input type="text" id="joincode" class="code" maxlength="5" placeholder="ABCDE" autocomplete="off">
     <button class="btn blue" id="btn-join">🚪 Rejoindre la partie</button>
 
-    <button class="btn secondary" id="btn-demo">🏋️ S'entraîner en solo (démo, 1 minute)</button>
+    <button class="btn secondary" id="btn-demo">🏋️ S'entraîner en solo (concours de tirs, 1 minute)</button>
+    <button class="btn secondary" id="btn-demo-duel">🤖 Match solo contre l'IA (3 minutes)</button>
 
     <div class="msg" id="home-msg" role="alert"></div>
 
@@ -203,6 +255,7 @@
       <div class="rule"><b>⏱️ 60 s</b>Marque le plus de points possible en 1 minute (1 panier = 1 point)</div>
       <div class="rule fire"><b>🔥 Combo x3</b>3 paniers d'affilée sans rater : tu es <b>en feu</b> et tes paniers suivants valent <b>3 points</b>… jusqu'à ton prochain raté !</div>
       <div class="rule"><b>🎯</b>Glisse vers le panier et relâche pour tirer. Le panier bouge après chaque réussite !</div>
+      <div class="rule"><b>⚔️ Match</b>3 minutes sur le même terrain : déplace-toi, saute, tire (2 pts, ou 3 pts derrière la ligne), smashe de près, vole et contre ton adversaire. Égalité = mort subite !</div>
       <div class="rule"><b>🏆</b>Le vainqueur grimpe au classement</div>
     </div>
   </section>
@@ -216,6 +269,7 @@
   <!-- ===== SALON D'ATTENTE ===== -->
   <section id="screen-lobby" class="card hidden">
     <h2>🛋️ Salon d'attente</h2>
+    <div class="modebanner" id="lobby-mode">🏀 Concours de tirs — 1 minute</div>
     <p style="text-align:center;margin:0;color:var(--muted);font-weight:700;">Code du salon</p>
     <div class="bigcode" id="lobby-code">-----</div>
     <p style="text-align:center;margin:0 0 10px;">Envoie ce lien à ton adversaire :</p>
@@ -261,7 +315,18 @@
         </div>
       </div>
     </div>
-    <p class="hint">🎯 Glisse ton doigt (ou ta souris) vers le panier, puis relâche pour tirer ! 🔥 3 paniers d'affilée = paniers à 3 points.</p>
+    <div class="touch-controls" id="touch-controls" aria-label="Contrôles tactiles du match">
+      <div class="tc-group">
+        <button type="button" class="tc-btn" id="tc-left" aria-label="Aller à gauche">◀</button>
+        <button type="button" class="tc-btn" id="tc-right" aria-label="Aller à droite">▶</button>
+      </div>
+      <div class="tc-group right">
+        <button type="button" class="tc-btn" id="tc-steal" aria-label="Voler ou contrer">🖐️<small>VOLER</small></button>
+        <button type="button" class="tc-btn" id="tc-jump" aria-label="Sauter">⬆<small>SAUT</small></button>
+        <button type="button" class="tc-btn shoot" id="tc-shoot" aria-label="Tirer : maintenir puis relâcher">🏀<small>TIR</small></button>
+      </div>
+    </div>
+    <p class="hint" id="game-hint">🎯 Glisse ton doigt (ou ta souris) vers le panier, puis relâche pour tirer ! 🔥 3 paniers d'affilée = paniers à 3 points.</p>
     <div class="banner" id="game-banner"></div>
   </section>
 
@@ -270,6 +335,7 @@
     <div class="result">
       <div class="trophy" id="result-emoji">🏆</div>
       <div class="winner" id="result-title">Victoire !</div>
+      <div class="modebanner" id="result-mode">🏀 Concours de tirs</div>
       <div class="finalscores">
         <div class="fs" id="fs-1"><div class="n" id="fs-name1">Joueur 1</div><div class="s" id="fs-score1">0</div><div class="u">points</div></div>
         <div class="fs" id="fs-2"><div class="n" id="fs-name2">Joueur 2</div><div class="s" id="fs-score2">0</div><div class="u">points</div></div>
@@ -339,6 +405,11 @@ const state = {
   resultSaved: false,
   starting: false,
   syncTimer: null,
+  selectedMode: "shootout", // choix sur l'accueil : shootout | duel
+  gameMode: "shootout",     // mode du salon / de la partie en cours
+  duelAI: false,            // match solo contre l'IA
+  duelWinner: 0,            // vainqueur du match (mort subite / forfait inclus)
+  duelSlowmo: 0,
 };
 
 /* ---------------- Utilitaires ---------------- */
@@ -385,9 +456,10 @@ function pointsForStreak(streakBefore) {
   return streakBefore >= FIRE_STREAK ? 3 : 1;
 }
 let announceTimer = null;
-function announce(text) {
+function announce(text, cls) {
   const el = $("announce");
   el.textContent = text;
+  el.className = "announce" + (cls ? " " + cls : "");
   el.classList.add("show");
   clearTimeout(announceTimer);
   announceTimer = setTimeout(() => el.classList.remove("show"), 1700);
@@ -468,6 +540,444 @@ async function loadLeaderboard() {
 }
 
 /* ============================================================
+   DUEL-CORE-START — logique pure du match 1 contre 1
+   (aucune référence DOM : testable sous Node par extraction)
+   Terrain 960x540, sol à y=478, panier à droite.
+   ============================================================ */
+const DUEL = {
+  W: 960, H: 540, GROUND: 478, GRAV: 1500, BALL_R: 16,
+  RIM_X: 838, RIM_Y: 250, RIM_HALF: 38, THREE_X: 560,
+  DURATION: 180, SHOT_CLOCK: 20, CHECK_TIME: 1.35,
+  SPEED: 345, JUMP_V: 800, PLAYER_GRAV: 1950,
+  STEAL_CD: 1.6, CHARGE_TIME: 0.85,
+};
+function duelClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function duelOther(slot) { return slot === 1 ? 2 : 1; }
+function makeDuelPlayer(x) {
+  return { x, y: 0, vy: 0, vx: 0, face: 1, runPhase: 0, moving: false,
+    charge: -1, stealCd: 0, stealAnim: 0, blockAnim: 0, shootAnim: 0,
+    dunkHang: 0, stumble: 0, celebrate: 0 };
+}
+function createDuelState(opts) {
+  const s = {
+    t: 0, phase: "check", phaseT: DUEL.CHECK_TIME, sudden: false,
+    timeLeft: DUEL.DURATION, shotClock: DUEL.SHOT_CLOCK,
+    possession: 1, scores: { 1: 0, 2: 0 }, winner: 0, forfeit: 0,
+    players: { 1: makeDuelPlayer(400), 2: makeDuelPlayer(590) },
+    ball: { x: 430, y: 372, vx: 0, vy: 0, state: "held", holder: 1,
+      shotBy: 0, shotValue: 2, scored: false, lastTouch: 1, spin: 0,
+      squash: 0, blockDone: false, dunkT: 0, pickupDelay: 0, age: 0 },
+    events: [], rand: (opts && opts.rand) || Math.random,
+    lastScorer: 0, lastPoints: 0,
+  };
+  duelSetupCheck(s, 1);
+  return s;
+}
+function duelHand(s, slot) {
+  const p = s.players[slot];
+  return { x: p.x + p.face * 32, y: DUEL.GROUND - p.y - 118 };
+}
+function duelPerfectPower(s, slot) {
+  const h = duelHand(s, slot);
+  const dist = Math.hypot(DUEL.RIM_X - h.x, DUEL.RIM_Y - h.y);
+  return duelClamp(0.30 + dist / 950, 0.35, 0.92);
+}
+function duelSetupCheck(s, possession) {
+  s.possession = possession;
+  s.phase = "check"; s.phaseT = DUEL.CHECK_TIME;
+  s.shotClock = DUEL.SHOT_CLOCK;
+  const off = s.players[possession], def = s.players[duelOther(possession)];
+  off.x = 400; off.y = 0; off.vy = 0; off.vx = 0; off.face = 1; off.charge = -1; off.stumble = 0; off.dunkHang = 0;
+  def.x = 595; def.y = 0; def.vy = 0; def.vx = 0; def.face = -1; def.charge = -1; def.stumble = 0; def.dunkHang = 0;
+  const b = s.ball;
+  b.state = "held"; b.holder = possession; b.vx = 0; b.vy = 0;
+  b.scored = false; b.blockDone = false; b.lastTouch = possession; b.pickupDelay = 0;
+  duelPlaceHeldBall(s);
+  s.events.push({ type: "check", slot: possession });
+}
+function duelPlaceHeldBall(s) {
+  const b = s.ball, p = s.players[b.holder];
+  if (p.charge >= 0 || p.y > 4) {
+    const h = duelHand(s, b.holder);
+    b.x = h.x; b.y = h.y - 14;
+  } else {
+    // Dribble : le ballon rebondit à côté du joueur
+    const bounce = Math.abs(Math.sin(s.t * 7.2));
+    b.x = p.x + p.face * 38;
+    b.y = DUEL.GROUND - DUEL.BALL_R - bounce * 58;
+    b.spin += 0.02;
+  }
+}
+function duelFinish(s, winner, reason) {
+  if (s.phase === "finished") return;
+  s.phase = "finished"; s.winner = winner;
+  s.players[winner].celebrate = 3;
+  s.events.push({ type: "win", slot: winner, reason: reason || "" });
+}
+function duelScoreBasket(s, slot, points, dunk) {
+  s.scores[slot] += points;
+  s.lastScorer = slot; s.lastPoints = points;
+  s.ball.scored = true;
+  s.events.push({ type: dunk ? "dunk" : "score", slot, points });
+  if (s.sudden || s.timeLeft <= 0) { duelFinish(s, slot, s.sudden ? "sudden" : "buzzer"); return; }
+  s.phase = "celebrate"; s.phaseT = 1.15;
+}
+function duelReleaseShot(s, slot) {
+  const p = s.players[slot], b = s.ball;
+  const charge = duelClamp(p.charge, 0, 1);
+  p.charge = -1; p.shootAnim = 0.55;
+  const h = duelHand(s, slot);
+  b.x = h.x; b.y = h.y - 16;
+  b.shotBy = slot;
+  b.shotValue = p.x < DUEL.THREE_X ? 3 : 2;
+  b.lastTouch = slot; b.scored = false; b.blockDone = false; b.age = 0;
+  b.pickupDelay = 0.3;
+  // Dunk : très proche du panier en sautant
+  if (p.y > 92 && p.x > DUEL.RIM_X - 118) {
+    b.state = "dunk"; b.dunkT = 0; b.shotValue = 2;
+    p.dunkHang = 0.85; p.vy = Math.max(p.vy, -60);
+    s.events.push({ type: "dunkStart", slot });
+    return;
+  }
+  const dist = Math.hypot(DUEL.RIM_X - b.x, DUEL.RIM_Y - b.y);
+  const T = duelClamp(dist / 620, 0.78, 1.28);
+  let vx = (DUEL.RIM_X - b.x) / T;
+  let vy = (DUEL.RIM_Y - b.y - 0.5 * DUEL.GRAV * T * T) / T;
+  const err = charge - duelPerfectPower(s, slot);
+  vx *= (1 + err * 0.85);
+  vy *= (1 + err * 0.30);
+  b.vx = vx; b.vy = vy; b.state = "flying"; b.holder = 0;
+  s.events.push({ type: "shoot", slot, points: b.shotValue, perfect: Math.abs(err) <= 0.07 });
+}
+function duelTrySteal(s, slot) {
+  const p = s.players[slot], opp = s.players[duelOther(slot)], b = s.ball;
+  if (p.stealCd > 0 || s.phase !== "play") return;
+  // Contre : ballon en l'air, défenseur en saut près du ballon
+  if (b.state === "flying" && !b.blockDone && p.y > 30) {
+    const handY = DUEL.GROUND - p.y - 150;
+    if (Math.hypot(b.x - p.x, b.y - handY) < 98 && b.vy < 260) {
+      b.blockDone = true; p.blockAnim = 0.5; p.stealCd = DUEL.STEAL_CD;
+      b.vx = -Math.abs(b.vx) * 0.45 - 120; b.vy = Math.min(b.vy, -60);
+      b.state = "loose"; b.lastTouch = slot; b.pickupDelay = 0.35;
+      s.events.push({ type: "block", slot });
+      return;
+    }
+  }
+  if (b.state !== "held" || b.holder === slot) return;
+  p.stealCd = DUEL.STEAL_CD; p.stealAnim = 0.4;
+  const dist = Math.abs(p.x - opp.x);
+  if (dist > 96) { p.stumble = Math.max(p.stumble, 0.3); return; }
+  const prob = dist < 58 ? 0.62 : 0.42;
+  if (s.rand() < prob) {
+    b.holder = slot; s.possession = slot; s.shotClock = DUEL.SHOT_CLOCK;
+    b.lastTouch = slot; opp.charge = -1; opp.stumble = 0.45;
+    p.face = 1;
+    duelPlaceHeldBall(s);
+    s.events.push({ type: "steal", slot });
+  } else {
+    p.stumble = 0.55;
+    s.events.push({ type: "stealFail", slot });
+  }
+}
+function duelBallPhysics(s, dt) {
+  const b = s.ball;
+  if (b.state === "dunk") {
+    b.dunkT += dt;
+    const p = s.players[b.shotBy];
+    const t = duelClamp(b.dunkT / 0.20, 0, 1);
+    b.x = p.x + 44 + (DUEL.RIM_X - (p.x + 44)) * t;
+    b.y = (DUEL.GROUND - p.y - 150) + (DUEL.RIM_Y - 6 - (DUEL.GROUND - p.y - 150)) * t;
+    if (t >= 1 && !b.scored) {
+      b.state = "loose"; b.vx = 0; b.vy = 60; b.pickupDelay = 0.4;
+      duelScoreBasket(s, b.shotBy, 2, true);
+    }
+    return;
+  }
+  if (b.state !== "flying" && b.state !== "loose") return;
+  b.age += dt;
+  if (b.pickupDelay > 0) b.pickupDelay -= dt;
+  const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+  const sdt = dt / steps;
+  const board = { x: DUEL.RIM_X + DUEL.RIM_HALF + 6, y: DUEL.RIM_Y - 80, w: 10, h: 106 };
+  for (let i = 0; i < steps; i++) {
+    const prevY = b.y;
+    b.vy += DUEL.GRAV * sdt;
+    b.x += b.vx * sdt; b.y += b.vy * sdt;
+    b.spin += b.vx * sdt / DUEL.BALL_R * 0.65;
+    // Panier marqué
+    if (b.state === "flying" && !b.scored && b.vy > 0 && prevY < DUEL.RIM_Y && b.y >= DUEL.RIM_Y &&
+        Math.abs(b.x - DUEL.RIM_X) <= DUEL.RIM_HALF - 14) {
+      b.vx *= 0.25; b.x = DUEL.RIM_X + (b.x - DUEL.RIM_X) * 0.4;
+      duelScoreBasket(s, b.shotBy, b.shotValue, false);
+      if (s.phase === "finished") return;
+    }
+    // Panneau
+    if (b.x + DUEL.BALL_R > board.x && b.x - DUEL.BALL_R < board.x + board.w &&
+        b.y + DUEL.BALL_R > board.y && b.y - DUEL.BALL_R < board.y + board.h) {
+      if (b.vx > 0 && b.x < board.x) { b.x = board.x - DUEL.BALL_R; b.vx = -b.vx * 0.55; b.lastTouch = b.shotBy; }
+      else if (b.vy < 0 && b.y > board.y + board.h) { b.y = board.y + board.h + DUEL.BALL_R; b.vy = -b.vy * 0.5; }
+    }
+    // Arceau
+    [DUEL.RIM_X - DUEL.RIM_HALF, DUEL.RIM_X + DUEL.RIM_HALF].forEach((rx) => {
+      const dx = b.x - rx, dy = b.y - DUEL.RIM_Y;
+      const d = Math.hypot(dx, dy), min = DUEL.BALL_R + 4;
+      const through = b.vy > 0 && Math.abs(b.x - DUEL.RIM_X) <= DUEL.RIM_HALF - 14 && b.y < DUEL.RIM_Y + 8;
+      if (d > 0 && d < min && !b.scored && !through) {
+        const nx = dx / d, ny = dy / d;
+        b.x = rx + nx * min; b.y = DUEL.RIM_Y + ny * min;
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) { b.vx = (b.vx - 2 * dot * nx) * 0.55; b.vy = (b.vy - 2 * dot * ny) * 0.55; }
+      }
+    });
+    // Sol
+    if (b.y + DUEL.BALL_R > DUEL.GROUND) {
+      b.y = DUEL.GROUND - DUEL.BALL_R;
+      if (Math.abs(b.vy) > 150) { b.vy = -b.vy * 0.58; b.vx *= 0.78; b.squash = 1; }
+      else { b.vy = 0; b.vx *= Math.pow(0.03, sdt); }
+      if (b.state === "flying") { b.state = "loose"; s.events.push({ type: "miss", slot: b.shotBy }); }
+    }
+    if (b.y - DUEL.BALL_R < 0) { b.y = DUEL.BALL_R; b.vy = -b.vy * 0.5; }
+  }
+  if (b.squash > 0) b.squash = Math.max(0, b.squash - dt * 7);
+  // Sortie latérale → possession à l'autre, remise au centre
+  if (s.phase === "play" && (b.x < 10 || b.x > DUEL.W - 8)) {
+    const next = duelOther(b.lastTouch || s.possession);
+    s.events.push({ type: "out", slot: next });
+    if (s.sudden) { /* en mort subite, on continue après remise */ }
+    duelSetupCheck(s, next);
+    return;
+  }
+  // Ramassage / rebond
+  if (s.phase === "play" && b.state === "loose" && b.pickupDelay <= 0 && b.y > DUEL.GROUND - 150) {
+    for (const slot of [1, 2]) {
+      const p = s.players[slot];
+      const handY = DUEL.GROUND - p.y - 95;
+      if (Math.hypot(b.x - p.x, b.y - handY) < 72) {
+        b.state = "held"; b.holder = slot; s.possession = slot;
+        s.shotClock = DUEL.SHOT_CLOCK; b.lastTouch = slot; b.vx = 0; b.vy = 0;
+        p.face = 1;
+        duelPlaceHeldBall(s);
+        s.events.push({ type: "pickup", slot });
+        break;
+      }
+    }
+  }
+}
+function stepDuel(s, inputs, dt) {
+  if (s.phase === "finished") {
+    // Petite animation de célébration / ballon qui retombe
+    s.t += dt;
+    duelBallPhysics(s, dt);
+    for (const slot of [1, 2]) {
+      const p = s.players[slot];
+      if (p.celebrate > 0) p.celebrate -= dt;
+      if (p.y > 0 || p.vy !== 0) { p.vy -= DUEL.PLAYER_GRAV * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; } }
+    }
+    return s;
+  }
+  s.t += dt;
+  // Horloge du match : elle tourne aussi pendant remises en jeu et célébrations
+  if (!s.sudden && (s.phase === "play" || s.phase === "check" || s.phase === "celebrate")) {
+    s.timeLeft -= dt;
+    if (s.timeLeft <= 0) {
+      s.timeLeft = 0;
+      const flying = s.ball.state === "flying" || s.ball.state === "dunk";
+      if (!flying) {
+        if (s.scores[1] === s.scores[2]) {
+          s.sudden = true; s.shotClock = DUEL.SHOT_CLOCK;
+          s.events.push({ type: "sudden" });
+        } else {
+          duelFinish(s, s.scores[1] > s.scores[2] ? 1 : 2, "time");
+          return s;
+        }
+      }
+      // sinon : on laisse le tir au buzzer se terminer (score = victoire, raté = mort subite ou fin)
+    }
+  }
+  if (s.phase === "play" && s.ball.state === "held") {
+    s.shotClock -= dt;
+    if (s.shotClock <= 0) {
+      const next = duelOther(s.ball.holder);
+      s.events.push({ type: "shotclock", slot: next });
+      duelSetupCheck(s, next);
+      return s;
+    }
+  }
+  if (s.phase === "check" || s.phase === "celebrate") {
+    s.phaseT -= dt;
+    if (s.phase === "celebrate") duelBallPhysics(s, dt);
+    if (s.ball.state === "held") duelPlaceHeldBall(s);
+    if (s.phaseT <= 0) {
+      if (s.phase === "check") { s.phase = "play"; s.events.push({ type: "play" }); }
+      else duelSetupCheck(s, duelOther(s.lastScorer));
+    }
+    // Les joueurs respirent / retombent pendant les phases mortes
+    for (const slot of [1, 2]) {
+      const p = s.players[slot];
+      if (p.dunkHang > 0) p.dunkHang -= dt;
+      else if (p.y > 0 || p.vy !== 0) { p.vy -= DUEL.PLAYER_GRAV * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; } }
+      p.moving = false;
+    }
+    return s;
+  }
+  // Phase de jeu
+  for (const slot of [1, 2]) {
+    const p = s.players[slot];
+    const inp = inputs[slot] || {};
+    if (p.stealCd > 0) p.stealCd -= dt;
+    if (p.stealAnim > 0) p.stealAnim -= dt;
+    if (p.blockAnim > 0) p.blockAnim -= dt;
+    if (p.shootAnim > 0) p.shootAnim -= dt;
+    if (p.stumble > 0) p.stumble -= dt;
+    const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    const speed = DUEL.SPEED * (p.stumble > 0 ? 0.35 : 1) * (p.charge >= 0 ? 0.25 : 1);
+    p.vx = dir * speed;
+    p.moving = dir !== 0 && p.y === 0;
+    if (dir !== 0) { p.face = dir; p.runPhase += dt * 11; }
+    p.x = duelClamp(p.x + p.vx * dt, 42, DUEL.W - 42);
+    // Saut
+    if (inp.jump && p.y === 0 && p.dunkHang <= 0) { p.vy = DUEL.JUMP_V; p.y = 0.1; }
+    if (p.dunkHang > 0) { p.dunkHang -= dt; p.vy = 0; }
+    else if (p.y > 0 || p.vy !== 0) {
+      p.vy -= DUEL.PLAYER_GRAV * dt;
+      p.y += p.vy * dt;
+      if (p.y <= 0) { p.y = 0; p.vy = 0; }
+    }
+    // Tir : charge puis relâche (ou dunk sur appui près du panier)
+    const hasBall = s.ball.state === "held" && s.ball.holder === slot;
+    if (hasBall && inp.shootPressed && p.y > 92 && p.x > DUEL.RIM_X - 118) {
+      p.charge = 0.6;
+      duelReleaseShot(s, slot);
+    } else if (hasBall && inp.shootHeld) {
+      if (p.charge < 0) p.charge = 0;
+      p.charge = Math.min(1, p.charge + dt / DUEL.CHARGE_TIME);
+      if (p.charge >= 1) duelReleaseShot(s, slot);   // surcharge = tir forcé
+    } else if (hasBall && inp.shootReleased && p.charge >= 0) {
+      duelReleaseShot(s, slot);
+    }
+    if (inp.steal) duelTrySteal(s, slot);
+  }
+  // Contact entre joueurs : on ne se traverse pas
+  const a = s.players[1], b2 = s.players[2];
+  const dx = b2.x - a.x;
+  if (Math.abs(dx) < 46 && Math.abs(a.y - b2.y) < 70) {
+    const push = (46 - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
+    a.x = duelClamp(a.x - push, 42, DUEL.W - 42);
+    b2.x = duelClamp(b2.x + push, 42, DUEL.W - 42);
+  }
+  if (s.ball.state === "held") {
+    s.possession = s.ball.holder;
+    duelPlaceHeldBall(s);
+  }
+  // Contre passif : défenseur en l'air collé au ballon qui monte
+  if (s.ball.state === "flying" && !s.ball.blockDone && s.ball.vy < 120) {
+    const defSlot = duelOther(s.ball.shotBy);
+    const def = s.players[defSlot];
+    const handY = DUEL.GROUND - def.y - 150;
+    if (def.y > 55 && Math.hypot(s.ball.x - def.x, s.ball.y - handY) < 60) {
+      duelTrySteal(s, defSlot);
+    }
+  }
+  duelBallPhysics(s, dt);
+  // Tir au buzzer raté → fin ou mort subite
+  if (s.phase === "play" && s.timeLeft <= 0 && !s.sudden &&
+      s.ball.state !== "flying" && s.ball.state !== "dunk") {
+    if (s.scores[1] === s.scores[2]) {
+      s.sudden = true; s.shotClock = DUEL.SHOT_CLOCK;
+      s.events.push({ type: "sudden" });
+    } else {
+      duelFinish(s, s.scores[1] > s.scores[2] ? 1 : 2, "time");
+    }
+  }
+  return s;
+}
+/* IA simple pour le match solo */
+function duelAiInput(s, slot, dt, mem) {
+  const inp = { left: false, right: false, jump: false, shootHeld: false, shootPressed: false, shootReleased: false, steal: false };
+  if (s.phase !== "play") { mem.wasHolding = false; return inp; }
+  const me = s.players[slot], opp = s.players[duelOther(slot)], b = s.ball;
+  mem.stealT = (mem.stealT || 0) - dt;
+  mem.jumpT = (mem.jumpT || 0) - dt;
+  const goTo = (target, tol) => {
+    if (me.x < target - (tol || 14)) inp.right = true;
+    else if (me.x > target + (tol || 14)) inp.left = true;
+  };
+  if (b.state === "held" && b.holder === slot) {
+    const distDef = Math.abs(opp.x - me.x);
+    // Dunk si on est lancé près du panier
+    if (me.x > DUEL.RIM_X - 150 && me.y === 0 && distDef > 70) { inp.jump = true; inp.right = true; }
+    if (me.y > 92 && me.x > DUEL.RIM_X - 118) { inp.shootPressed = true; mem.wasHolding = false; return inp; }
+    const wantThree = mem.wantThree === undefined ? (mem.wantThree = s.rand() < 0.35) : mem.wantThree;
+    const spot = wantThree ? 505 : 700;
+    if (Math.abs(me.x - spot) > 26 && me.charge < 0) { goTo(spot, 20); mem.wasHolding = false; return inp; }
+    // Charger puis relâcher dans la zone verte (avec une petite erreur humaine)
+    const perfect = duelPerfectPower(s, slot) + (mem.aimErr || 0);
+    if (me.charge < 0) { mem.aimErr = (s.rand() - 0.5) * 0.20; inp.shootHeld = true; }
+    else if (me.charge >= perfect) { inp.shootReleased = true; mem.wantThree = undefined; }
+    else inp.shootHeld = true;
+    mem.wasHolding = true;
+    return inp;
+  }
+  mem.wasHolding = false; mem.wantThree = undefined;
+  if (b.state === "loose") { goTo(b.x, 10); if (b.y < DUEL.GROUND - 130 && Math.abs(b.x - me.x) < 60) inp.jump = true; return inp; }
+  if (b.state === "held" && b.holder !== slot) {
+    // Défense : entre l'attaquant et le panier
+    goTo(Math.min(opp.x + 92, DUEL.RIM_X - 70), 12);
+    if (Math.abs(opp.x - me.x) < 84 && mem.stealT <= 0) {
+      inp.steal = true; mem.stealT = 1.9 + s.rand() * 1.4;
+    }
+    if ((opp.charge >= 0.25 || opp.y > 40) && Math.abs(opp.x - me.x) < 130 && mem.jumpT <= 0 && me.y === 0) {
+      inp.jump = true; mem.jumpT = 1.6;
+    }
+    return inp;
+  }
+  // Ballon en l'air : se placer au rebond, contrer si possible
+  goTo(duelClamp(b.x, 300, 820), 16);
+  if (b.shotBy !== slot && me.y === 0 && Math.abs(b.x - me.x) < 90 && b.y > DUEL.GROUND - 320) inp.jump = true;
+  return inp;
+}
+/* Snapshot compact hôte → invité */
+function duelSnapshot(s, seq) {
+  const P = (p) => [Math.round(p.x), Math.round(p.y), p.face,
+    p.charge < 0 ? -1 : Math.round(p.charge * 100),
+    Math.round(p.runPhase * 10), p.moving ? 1 : 0,
+    Math.round(Math.max(0, p.stealCd) * 10),
+    p.stealAnim > 0 ? 1 : 0, p.blockAnim > 0 ? 1 : 0,
+    p.shootAnim > 0 ? 1 : 0, p.dunkHang > 0 ? 1 : 0, p.stumble > 0 ? 1 : 0];
+  const b = s.ball;
+  return {
+    seq, phase: s.phase, sudden: s.sudden ? 1 : 0,
+    timeLeft: Math.round(s.timeLeft * 10), shotClock: Math.round(s.shotClock * 10),
+    scores: [s.scores[1], s.scores[2]], possession: s.possession, winner: s.winner,
+    p1: P(s.players[1]), p2: P(s.players[2]),
+    ball: [Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy),
+      b.state, b.holder, b.shotBy, b.shotValue, Math.round(b.spin * 100), b.squash > 0 ? 1 : 0],
+    events: s.events.splice(0, s.events.length),
+  };
+}
+function applyDuelSnapshot(view, snap) {
+  view.phase = snap.phase; view.sudden = !!snap.sudden;
+  view.timeLeft = snap.timeLeft / 10; view.shotClock = snap.shotClock / 10;
+  view.scores = { 1: snap.scores[0], 2: snap.scores[1] };
+  view.possession = snap.possession; view.winner = snap.winner || 0;
+  const P = (p, a) => {
+    p.x = a[0]; p.y = a[1]; p.face = a[2];
+    p.charge = a[3] < 0 ? -1 : a[3] / 100;
+    p.runPhase = a[4] / 10; p.moving = !!a[5];
+    p.stealCd = a[6] / 10; p.stealAnim = a[7] ? 0.3 : 0;
+    p.blockAnim = a[8] ? 0.3 : 0; p.shootAnim = a[9] ? 0.3 : 0;
+    p.dunkHang = a[10] ? 0.4 : 0; p.stumble = a[11] ? 0.3 : 0;
+  };
+  P(view.players[1], snap.p1); P(view.players[2], snap.p2);
+  const b = view.ball, a = snap.ball;
+  b.x = a[0]; b.y = a[1]; b.vx = a[2]; b.vy = a[3];
+  b.state = a[4]; b.holder = a[5]; b.shotBy = a[6]; b.shotValue = a[7];
+  b.spin = a[8] / 100; b.squash = a[9] ? 0.7 : 0;
+  return snap.events || [];
+}
+/* DUEL-CORE-END */
+
+/* ============================================================
    Modèle d'un terrain (le mien + celui de l'adversaire en direct)
    ============================================================ */
 function makeCourt() {
@@ -484,6 +994,9 @@ function makeCourt() {
     flash: 0,
     followThrough: 0,      // bras levé après le tir
     lastScoreFxAt: 0,
+    shake: 0, zoom: 0, zoomX: 480, zoomY: 300,
+    netSway: 0, netVel: 0, crowdExcite: 0,
+    ledText: "", jumbotron: null,
   };
 }
 const myCourt = makeCourt();
@@ -520,6 +1033,9 @@ function burst(court, x, y, colors, n, power) {
 function scoreFx(court, points) {
   court.netAnim = 1;
   court.flash = 1;
+  court.netVel += 260;
+  court.crowdExcite = 1;
+  court.shake = Math.max(court.shake, points >= 3 ? 7 : 4);
   court.lastScoreFxAt = performance.now();
   court.popups.push({
     x: court.hoop.rimX, y: court.hoop.rimY - 62,
@@ -595,7 +1111,8 @@ function drawArena(c, court, now, detail) {
   const step = detail ? 1 : 2;
   for (let i = 0; i < CROWD.length; i += step) {
     const p = CROWD[i];
-    const bob = Math.sin(now / 340 + p.phase) * 2.2;
+    const ola = Math.sin(now / 420 - p.x / 85) * (2 + (court.crowdExcite || 0) * 7);
+    const bob = Math.sin(now / 340 + p.phase) * 2.2 + ola;
     c.fillStyle = p.shirt;
     c.beginPath(); c.ellipse(p.x, p.y + 9 + bob, 7.5, 6, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = p.skin;
@@ -606,13 +1123,42 @@ function drawArena(c, court, now, detail) {
       c.beginPath(); c.moveTo(p.x + 6, p.y + 6 + bob); c.lineTo(p.x + 12 + w, p.y - 8 + bob); c.stroke();
     }
   }
-  // Bandeau LED
+  // Flashs photo du public (déterministes, par créneau de temps)
+  const slot = Math.floor(now / 480);
+  for (let i = 0; i < 4; i++) {
+    const h = Math.sin(slot * 127.1 + i * 311.7) * 43758.5453;
+    const fx = (h - Math.floor(h)) * W;
+    const fy = 62 + ((Math.sin(slot * 74.7 + i * 191.3) * 24634.6) % 1 + 1) % 1 * 150;
+    const a = Math.max(0, 1 - (now % 480) / 240) * 0.85;
+    if (a > 0.03) {
+      const fg = c.createRadialGradient(fx, fy, 0, fx, fy, 26);
+      fg.addColorStop(0, "rgba(255,255,255," + a + ")"); fg.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = fg; c.beginPath(); c.arc(fx, fy, 26, 0, Math.PI * 2); c.fill();
+    }
+  }
+  // Écran géant central (score / infos du match)
+  if (court.jumbotron) {
+    c.fillStyle = "rgba(2,6,23,0.92)";
+    roundRect(c, W / 2 - 190, 56, 380, 86, 12); c.fill();
+    c.strokeStyle = "#f59e0b"; c.lineWidth = 3; roundRect(c, W / 2 - 190, 56, 380, 86, 12); c.stroke();
+    c.fillStyle = "#fbbf24"; c.font = "900 30px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(court.jumbotron[0], W / 2, 88);
+    c.fillStyle = "#e0f2fe"; c.font = "800 19px system-ui, sans-serif";
+    c.fillText(court.jumbotron[1] || "", W / 2, 120);
+  }
+  // Bandeau LED défilant
   const led = c.createLinearGradient(0, 234, W, 234);
   led.addColorStop(0, "#7c2d12"); led.addColorStop(0.5, "#ea580c"); led.addColorStop(1, "#7c2d12");
   c.fillStyle = led; c.fillRect(0, 234, W, 34);
-  c.fillStyle = "rgba(255,255,255,0.92)";
-  c.font = "900 21px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-  c.fillText("🏀  BASKET 1 CONTRE 1  •  COMBO x3 = PANIERS À 3 POINTS 🔥  🏀", W / 2, 252);
+  c.save(); c.beginPath(); c.rect(0, 234, W, 34); c.clip();
+  c.fillStyle = "rgba(255,255,255,0.95)";
+  c.font = "900 21px system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+  const ledText = court.ledText || "🏀  BASKET 1 CONTRE 1  •  COMBO x3 = PANIERS À 3 POINTS 🔥  •  ";
+  const tw = Math.max(1, c.measureText(ledText).width);
+  let lx = -((now / 14) % tw);
+  for (; lx < W; lx += tw) c.fillText(ledText, lx, 252);
+  c.restore();
   // Mur bas
   const wall = c.createLinearGradient(0, 268, 0, GROUND_Y);
   wall.addColorStop(0, "#5b21b6"); wall.addColorStop(0.25, "#7c2d12"); wall.addColorStop(1, "#9a3412");
@@ -622,10 +1168,10 @@ function drawArena(c, court, now, detail) {
     c.fillStyle = "rgba(251,191,36," + (court.flash * 0.16) + ")";
     c.fillRect(0, 0, W, GROUND_Y);
   }
-  drawFloor(c, court);
+  drawFloor(c, court, court.duelFloor);
 }
 
-function drawFloor(c, court) {
+function drawFloor(c, court, duelMode) {
   const floor = c.createLinearGradient(0, GROUND_Y, 0, H);
   floor.addColorStop(0, "#f0b269"); floor.addColorStop(0.35, "#dd8f3e"); floor.addColorStop(1, "#92400e");
   c.fillStyle = floor; c.fillRect(0, GROUND_Y, W, H - GROUND_Y);
@@ -656,6 +1202,20 @@ function drawFloor(c, court) {
   // Arc des 3 points + rond central (déco, en perspective)
   c.beginPath(); c.ellipse(court.hoop.rimX + 44, GROUND_Y + 6, 262, 40, 0, Math.PI * 0.98, Math.PI * 1.72); c.stroke();
   c.beginPath(); c.ellipse(330, GROUND_Y + 34, 92, 17, 0, 0, Math.PI * 2); c.stroke();
+  if (duelMode) {
+    // Ligne des 3 points du match : verticale + arc, bien visible
+    c.strokeStyle = "#fbbf24"; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(DUEL.THREE_X, GROUND_Y + 2); c.lineTo(DUEL.THREE_X - 26, H); c.stroke();
+    c.beginPath(); c.ellipse(DUEL.RIM_X + 30, GROUND_Y + 8, DUEL.RIM_X - DUEL.THREE_X + 30, 46, 0, Math.PI * 0.96, Math.PI * 1.78); c.stroke();
+    c.fillStyle = "#fbbf24"; c.font = "900 19px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("3 PTS", DUEL.THREE_X - 52, GROUND_Y + 30);
+    c.fillStyle = "rgba(255,255,255,0.85)"; c.font = "800 14px system-ui, sans-serif";
+    c.fillText("2 PTS →", DUEL.THREE_X + 74, GROUND_Y + 30);
+    // Point de remise en jeu au centre
+    c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 3.5;
+    c.beginPath(); c.ellipse(452, GROUND_Y + 30, 58, 13, 0, 0, Math.PI * 2); c.stroke();
+  }
 }
 
 function drawHoop(c, court) {
@@ -681,7 +1241,7 @@ function drawHoop(c, court) {
   c.fillStyle = "rgba(255,255,255,0.5)";
   c.beginPath(); c.moveTo(b.x + 1, b.y + b.h); c.lineTo(b.x + b.w - 1, b.y + 18); c.lineTo(b.x + b.w - 1, b.y); c.lineTo(b.x + 4, b.y + b.h); c.closePath(); c.fill();
   // Filet (losanges, animé)
-  const sway = court.netAnim > 0 ? Math.sin(court.netAnim * 20) * 6 * court.netAnim : 0;
+  const sway = (court.netSway || 0) + (court.netAnim > 0 ? Math.sin(court.netAnim * 20) * 6 * court.netAnim : 0);
   const stretch = court.netAnim > 0 ? Math.sin(Math.min(1, court.netAnim) * Math.PI) * 13 : 0;
   const topL = hoop.rimX - RIM_HALF + 3, topR = hoop.rimX + RIM_HALF - 3;
   const botY = hoop.rimY + 48 + stretch, botL = hoop.rimX - 15 + sway, botR = hoop.rimX + 15 + sway;
@@ -836,7 +1396,9 @@ function drawBall(c, court) {
     c.beginPath(); c.arc(b.x, b.y, BALL_R * 2.3, 0, Math.PI * 2); c.fill();
   }
   c.save();
-  c.translate(b.x, b.y); c.rotate(b.spin);
+  c.translate(b.x, b.y);
+  if (b.squash > 0) c.scale(1 + b.squash * 0.22, 1 - b.squash * 0.2);
+  c.rotate(b.spin);
   const g = c.createRadialGradient(-6, -7, 3, 0, 0, BALL_R + 2);
   g.addColorStop(0, "#fed7aa"); g.addColorStop(0.45, "#fb923c"); g.addColorStop(1, "#c2410c");
   c.fillStyle = g;
@@ -897,7 +1459,25 @@ function drawFx(c, court, dt) {
   c.globalAlpha = 1;
 }
 
+function applyCamera(c, court, now) {
+  const sh = court.shake || 0;
+  if (sh > 0.1) c.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  const z = court.zoom || 0;
+  if (z > 0.003) {
+    const k = 1 + z * 0.16;
+    c.translate(court.zoomX, court.zoomY); c.scale(k, k); c.translate(-court.zoomX, -court.zoomY);
+  }
+}
+function decayFx(court, dt) {
+  if (court.shake > 0) court.shake = Math.max(0, court.shake - dt * 26);
+  if (court.zoom > 0) court.zoom = Math.max(0, court.zoom - dt * 1.5);
+  if (court.crowdExcite > 0) court.crowdExcite = Math.max(0, court.crowdExcite - dt * 0.55);
+  // Ressort du filet
+  court.netVel += (-court.netSway * 90 - court.netVel * 6) * dt;
+  court.netSway += court.netVel * dt;
+}
 function drawScene(c, court, opts, now, dt) {
+  c.save(); applyCamera(c, court, now);
   drawArena(c, court, now, opts.detail);
   drawHoop(c, court);
   drawPlayer(c, court, opts.slot, opts.name, opts.streak, now);
@@ -907,6 +1487,7 @@ function drawScene(c, court, opts, now, dt) {
   }
   drawBall(c, court);
   drawFx(c, court, dt);
+  c.restore();
 }
 
 /* ============================================================
@@ -1040,6 +1621,7 @@ function comboLabel(streak) {
   return { text: "Combo : 3 d'affilée = 3 pts 🔥", cls: "combo" };
 }
 function updateHud() {
+  if (state.gameMode === "duel") { updateDuelHud(); return; }
   const s1 = state.mySlot === 1 ? state.myScore : state.oppScore;
   const s2 = state.mySlot === 2 ? state.myScore : state.oppScore;
   const st1 = state.mySlot === 1 ? state.myStreak : state.oppStreak;
@@ -1065,6 +1647,30 @@ function updateHud() {
   badge.classList.toggle("fire", state.oppStreak >= FIRE_STREAK);
 }
 
+function updateDuelHud() {
+  const view = duelDisplayState();
+  const s1 = view ? view.scores[1] : 0, s2 = view ? view.scores[2] : 0;
+  $("hud-name1").textContent = playerName(1) + (state.mySlot === 1 ? " (toi)" : "");
+  $("hud-name2").textContent = playerName(2) + (state.mySlot === 2 ? " (toi)" : "");
+  $("hud-score1").textContent = s1;
+  $("hud-score2").textContent = s2;
+  const holder = view && view.ball.state === "held" ? view.ball.holder : 0;
+  const line = (slot) => {
+    if (!view) return { text: "", cls: "combo" };
+    if (view.sudden) return { text: "☠️ MORT SUBITE", cls: "combo fire" };
+    if (holder === slot) return { text: "🏀 Possession • ⏱ " + Math.ceil(view.shotClock) + " s", cls: "combo hot" };
+    return { text: "🛡️ Défense", cls: "combo" };
+  };
+  const c1 = line(1), c2 = line(2);
+  $("hud-combo1").textContent = c1.text; $("hud-combo1").className = c1.cls;
+  $("hud-combo2").textContent = c2.text; $("hud-combo2").className = c2.cls;
+  $("hud-p1").classList.toggle("me", state.mySlot === 1);
+  $("hud-p2").classList.toggle("me", state.mySlot === 2);
+  $("hud-p1").classList.toggle("possession", holder === 1);
+  $("hud-p2").classList.toggle("possession", holder === 2);
+  $("hud-p1").classList.remove("onfire"); $("hud-p2").classList.remove("onfire");
+}
+
 /* ---------------- Canvas net (devicePixelRatio) ---------------- */
 const canvas = $("court");
 const oppCanvas = $("opp-court");
@@ -1086,10 +1692,11 @@ function frame(now) {
   rafId = requestAnimationFrame(frame);
   const dt = Math.min(0.033, (now - lastFrame) / 1000);
   lastFrame = now;
-  [myCourt, oppCourt].forEach((court) => {
+  [myCourt, oppCourt, duelFx].forEach((court) => {
     if (court.netAnim > 0) court.netAnim = Math.max(0, court.netAnim - dt * 1.35);
     if (court.flash > 0) court.flash = Math.max(0, court.flash - dt * 2.4);
     if (court.followThrough > 0) court.followThrough = Math.max(0, court.followThrough - dt);
+    decayFx(court, dt);
   });
 
   // Compte à rebours / chrono
@@ -1102,28 +1709,42 @@ function frame(now) {
         el.textContent = n;
         el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
       }
-      $("count-sub").textContent = state.demo
-        ? "Prêt ? Le plus de points en 1 minute — combo x3 = paniers à 3 points 🔥"
-        : "Prépare-toi… tu verras ton adversaire jouer en direct !";
-      $("hud-time").textContent = "60";
+      $("count-sub").textContent = state.gameMode === "duel"
+        ? "⚔️ Match 1 contre 1 — 3 minutes, le plus de points gagne !"
+        : state.demo
+          ? "Prêt ? Le plus de points en 1 minute — combo x3 = paniers à 3 points 🔥"
+          : "Prépare-toi… tu verras ton adversaire jouer en direct !";
+      $("hud-time").textContent = state.gameMode === "duel" ? "3:00" : "60";
     } else {
       if (state.mode === "countdown") {
         state.mode = "playing";
         $("count-overlay").classList.add("hidden");
         announce("🏀 C'EST PARTI !");
       }
-      const left = Math.max(0, state.endAt - nowMs);
-      $("hud-time").textContent = Math.ceil(left / 1000);
-      $("hud-timer").classList.toggle("urgent", left <= 10000 && left > 0);
-      if (left <= 0) finishMatch();
+      if (state.gameMode === "duel") {
+        const view = duelDisplayState();
+        if (view) {
+          $("hud-time").textContent = view.sudden ? "☠️" : formatClock(view.timeLeft);
+          $("hud-timer").classList.toggle("urgent", view.sudden || view.timeLeft <= 30);
+        }
+      } else {
+        const left = Math.max(0, state.endAt - nowMs);
+        $("hud-time").textContent = Math.ceil(left / 1000);
+        $("hud-timer").classList.toggle("urgent", left <= 10000 && left > 0);
+        if (left <= 0) finishMatch();
+      }
     }
   }
-  physicsCourt(myCourt, dt, myHooks);
-  if (!state.demo) physicsCourt(oppCourt, dt, oppHooks);
-  drawScene(ctx, myCourt, { slot: state.mySlot, name: state.myName, streak: state.myStreak, detail: true }, now, dt);
-  if (!state.demo) {
-    const oppSlot = state.mySlot === 1 ? 2 : 1;
-    drawScene(oppCtx, oppCourt, { slot: oppSlot, name: playerName(oppSlot), streak: state.oppStreak, detail: false }, now, dt);
+  if (state.gameMode === "duel") {
+    if (state.mode === "countdown" || state.mode === "playing" || state.mode === "result") updateDuelFrame(now, dt);
+  } else {
+    physicsCourt(myCourt, dt, myHooks);
+    if (!state.demo) physicsCourt(oppCourt, dt, oppHooks);
+    drawScene(ctx, myCourt, { slot: state.mySlot, name: state.myName, streak: state.myStreak, detail: true }, now, dt);
+    if (!state.demo) {
+      const oppSlot = state.mySlot === 1 ? 2 : 1;
+      drawScene(oppCtx, oppCourt, { slot: oppSlot, name: playerName(oppSlot), streak: state.oppStreak, detail: false }, now, dt);
+    }
   }
 }
 function startRenderLoop() {
@@ -1151,7 +1772,7 @@ function canvasPos(evt) {
   };
 }
 function canShoot() {
-  return state.mode === "playing" && Date.now() >= state.startAt && Date.now() < state.endAt && myCourt.ball.state === "ready";
+  return state.gameMode === "shootout" && state.mode === "playing" && Date.now() >= state.startAt && Date.now() < state.endAt && myCourt.ball.state === "ready";
 }
 let lastAimSentAt = 0;
 function sendAim(vel) {
@@ -1208,6 +1829,529 @@ canvas.addEventListener("pointercancel", () => endDrag(true));
 canvas.addEventListener("contextmenu", (evt) => evt.preventDefault());
 
 /* ============================================================
+   MATCH 1 CONTRE 1 — rendu, contrôles, synchronisation
+   Hôte autoritaire : il simule, l'invité envoie ses entrées
+   et affiche les snapshots (~20/s) interpolés + prédiction
+   locale de son propre déplacement.
+   ============================================================ */
+const duelFx = makeCourt();
+duelFx.hoop = { rimX: DUEL.RIM_X, rimY: DUEL.RIM_Y };
+duelFx.duelFloor = true;
+let duelSim = null;          // simulation (hôte / solo IA)
+let duelView = null;         // état affiché (invité : interpolé)
+let duelSnapBuffer = [];     // [{at, snap}]
+let duelLastSnapSeq = 0;
+let duelSnapTimer = null;
+let duelAiMem = {};
+let duelFinishedHandled = false;
+let guestInputState = null;  // entrées de l'invité reçues par l'hôte
+let guestEdgeSeqs = { jump: 0, steal: 0, shootPressed: 0, shootReleased: 0 };
+let guestPendingEdges = { jump: false, steal: false, shootPressed: false, shootReleased: false };
+let predictedX = null;
+let pendingDuelEvents = [];
+
+const localInput = { left: false, right: false, shootHeld: false };
+const localEdges = { jump: false, steal: false, shootPressed: false, shootReleased: false };
+const localEdgeSeqs = { jump: 0, steal: 0, shootPressed: 0, shootReleased: 0 };
+function pressEdge(name) { localEdges[name] = true; localEdgeSeqs[name] += 1; sendDuelInput(true); }
+function consumeLocalInput() {
+  const inp = {
+    left: localInput.left, right: localInput.right, shootHeld: localInput.shootHeld,
+    jump: localEdges.jump, steal: localEdges.steal,
+    shootPressed: localEdges.shootPressed, shootReleased: localEdges.shootReleased,
+  };
+  localEdges.jump = localEdges.steal = localEdges.shootPressed = localEdges.shootReleased = false;
+  return inp;
+}
+function duelActive() {
+  return state.gameMode === "duel" && (state.mode === "countdown" || state.mode === "playing" || state.mode === "result");
+}
+function duelDisplayState() { return state.isHost || state.demo ? duelSim : duelView; }
+
+/* ---------- Dessin d'un joueur de match (animé) ---------- */
+function drawAthlete(c, p, slot, name, opts, now) {
+  const ground = DUEL.GROUND;
+  const feetY = ground - p.y;
+  const jersey = slot === 1 ? "#f97316" : "#2563eb";
+  const jerseyDark = slot === 1 ? "#c2410c" : "#1e40af";
+  const face = p.face || 1;
+  const charging = p.charge >= 0;
+  const crouch = charging ? 12 : (p.stumble > 0 ? 8 : 0);
+  const hipY = feetY - 86 + crouch;
+  const shoulderY = feetY - 138 + crouch;
+  const lean = p.moving ? face * 7 : (p.stumble > 0 ? -face * 6 : 0);
+  const x = p.x;
+  // Ombre dynamique (plus petite/haute quand il saute)
+  const shScale = Math.max(0.45, 1 - p.y / 340);
+  c.fillStyle = "rgba(0,0,0," + (0.30 * shScale) + ")";
+  c.beginPath(); c.ellipse(x, ground + 13, 46 * shScale, 8 * shScale, 0, 0, Math.PI * 2); c.fill();
+  // Reflet sur le parquet
+  if (opts.reflection) {
+    c.save(); c.globalAlpha = 0.16;
+    c.translate(0, 2 * (ground + 16)); c.scale(1, -1);
+    drawAthleteBody(c, p, slot, now, { x, hipY, shoulderY, feetY, face, lean, jersey, jerseyDark, charging });
+    c.restore();
+  }
+  drawAthleteBody(c, p, slot, now, { x, hipY, shoulderY, feetY, face, lean, jersey, jerseyDark, charging });
+  // Étiquette pseudo + possession
+  if (name) {
+    c.font = "800 16px system-ui, sans-serif";
+    const label = (opts.hasBall ? "🏀 " : "") + name;
+    const tw = c.measureText(label).width + 22;
+    const ly = shoulderY - 66;
+    c.fillStyle = opts.hasBall ? "rgba(20,83,45,0.92)" : "rgba(3,7,18,0.72)";
+    roundRect(c, x - tw / 2, ly, tw, 26, 13); c.fill();
+    if (opts.hasBall) { c.strokeStyle = "#22c55e"; c.lineWidth = 2; roundRect(c, x - tw / 2, ly, tw, 26, 13); c.stroke(); }
+    c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(label, x, ly + 14);
+    if (opts.hasBall) {
+      c.fillStyle = "#22c55e";
+      c.beginPath(); c.moveTo(x - 8, ly + 30); c.lineTo(x + 8, ly + 30); c.lineTo(x, ly + 40); c.closePath(); c.fill();
+    }
+  }
+  // Jauge de puissance du tir (zone verte = tir parfait)
+  if (charging && opts.showGauge) {
+    const perfect = opts.perfectPower;
+    const bw = 118, bx = x - bw / 2, by = shoulderY - 108;
+    c.fillStyle = "rgba(3,7,18,0.82)"; roundRect(c, bx - 4, by - 4, bw + 8, 24, 9); c.fill();
+    const grad = c.createLinearGradient(bx, 0, bx + bw, 0);
+    grad.addColorStop(0, "#22c55e"); grad.addColorStop(0.55, "#f59e0b"); grad.addColorStop(1, "#ef4444");
+    c.fillStyle = "rgba(255,255,255,0.18)"; roundRect(c, bx, by, bw, 16, 7); c.fill();
+    c.fillStyle = grad; roundRect(c, bx, by, bw * Math.max(0.02, p.charge), 16, 7); c.fill();
+    // Zone verte
+    const gx = bx + bw * Math.max(0, perfect - 0.07), gw = bw * 0.14;
+    c.fillStyle = "rgba(34,197,94,0.95)"; c.fillRect(gx, by - 3, gw, 22);
+    c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.strokeRect(gx, by - 3, gw, 22);
+    c.fillStyle = "#ffffff"; c.font = "900 12px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("PUISSANCE", x, by - 13);
+  }
+}
+function drawAthleteBody(c, p, slot, now, g) {
+  const { x, hipY, shoulderY, feetY, face, lean, jersey, jerseyDark, charging } = g;
+  const ground = DUEL.GROUND;
+  c.lineCap = "round";
+  // Jambes : cycle de course, saut, défense
+  const run = p.moving && p.y === 0;
+  const ph = p.runPhase || 0;
+  let foot1, foot2, knee1, knee2;
+  if (p.dunkHang > 0) {
+    foot1 = [x - 16, feetY + 6]; foot2 = [x + 20, feetY + 14];
+    knee1 = [x - 22, hipY + 42]; knee2 = [x + 26, hipY + 40];
+  } else if (p.y > 4) {
+    foot1 = [x - 24, feetY - 6]; foot2 = [x + 26, feetY + 16];
+    knee1 = [x - 30, hipY + 34]; knee2 = [x + 34, hipY + 38];
+  } else if (run) {
+    const s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
+    foot1 = [x + s1 * 34, ground - Math.max(0, Math.cos(ph)) * 20];
+    foot2 = [x + s2 * 34, ground - Math.max(0, Math.cos(ph + Math.PI)) * 20];
+    knee1 = [x + s1 * 20 + 8, hipY + 44]; knee2 = [x + s2 * 20 + 8, hipY + 44];
+  } else {
+    const spread = charging ? 26 : 20;
+    foot1 = [x - spread, ground]; foot2 = [x + spread + 4, ground];
+    knee1 = [x - spread - 4, hipY + 44]; knee2 = [x + spread + 8, hipY + 44];
+  }
+  const leg = (knee, foot) => {
+    c.strokeStyle = "#b45309"; c.lineWidth = 12;
+    c.beginPath(); c.moveTo(x, hipY + 14); c.lineTo(knee[0], knee[1]); c.lineTo(foot[0], foot[1] - 12); c.stroke();
+    c.strokeStyle = "#ffffff"; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(foot[0], foot[1] - 24); c.lineTo(foot[0], foot[1] - 11); c.stroke();
+    c.fillStyle = slot === 1 ? "#dc2626" : "#f8fafc";
+    roundRect(c, foot[0] - 13 + face * 3, foot[1] - 12, 33, 11, 5); c.fill();
+    c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(foot[0] - 13 + face * 3, foot[1] - 4, 33, 3);
+  };
+  leg(knee1, foot1); leg(knee2, foot2);
+  // Short
+  c.fillStyle = "#111827";
+  roundRect(c, x - 21, hipY - 4, 45, 34, 7); c.fill();
+  c.fillStyle = jersey; c.fillRect(x - 21, hipY + 22, 45, 6);
+  // Torse / maillot
+  const jg = c.createLinearGradient(x - 20, shoulderY, x + 24, hipY);
+  jg.addColorStop(0, jersey); jg.addColorStop(1, jerseyDark);
+  c.fillStyle = jg;
+  c.save(); c.translate(x, hipY); c.rotate(lean * 0.004); c.translate(-x, -hipY);
+  roundRect(c, x - 20, shoulderY, 44, hipY - shoulderY + 8, 11); c.fill();
+  c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 3;
+  c.beginPath(); c.arc(x + 2, shoulderY + 4, 12, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  c.fillStyle = "#ffffff"; c.font = "900 25px system-ui, sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(String(slot), x + 2, shoulderY + 34);
+  c.font = "800 10px system-ui, sans-serif"; c.fillText("1v1", x + 2, shoulderY + 52);
+  c.restore();
+  // Bras selon l'action
+  const shX = x + lean, shY = shoulderY + 10;
+  const arm = (ex, ey, hx, hy) => {
+    c.strokeStyle = "#b45309"; c.lineWidth = 11;
+    c.beginPath(); c.moveTo(shX, shY); c.quadraticCurveTo(ex, ey, hx, hy); c.stroke();
+    c.fillStyle = "#b45309"; c.beginPath(); c.arc(hx, hy, 7, 0, Math.PI * 2); c.fill();
+  };
+  if (p.dunkHang > 0) {
+    arm(x + 44, shoulderY - 60, DUEL.RIM_X - 6, DUEL.RIM_Y + 4);       // accroché à l'arceau
+    arm(x - 30, shoulderY + 16, x - 42, hipY + 4);
+  } else if (p.shootAnim > 0) {
+    arm(x + face * 44, shoulderY - 34, x + face * 56, shoulderY - 62); // follow-through
+    arm(x - face * 30, shoulderY + 30, x - face * 36, hipY + 6);
+  } else if (charging) {
+    arm(x + face * 40, shoulderY + 6, x + face * 34, shoulderY - 26);  // ballon au-dessus de la tête
+    arm(x + face * 26, shoulderY + 26, x + face * 30, shoulderY - 8);
+  } else if (p.stealAnim > 0 || p.blockAnim > 0) {
+    arm(x + face * 52, shoulderY - 6, x + face * 74, shoulderY - (p.blockAnim > 0 ? 58 : 18));
+    arm(x - face * 28, shoulderY - 20, x - face * 40, shoulderY - 52);
+  } else if (p.y > 4) {
+    arm(x + face * 40, shoulderY - 30, x + face * 52, shoulderY - 64); // bras levés en défense/saut
+    arm(x - face * 34, shoulderY - 24, x - face * 46, shoulderY - 54);
+  } else if (p.moving) {
+    const s1 = Math.sin(ph);
+    arm(x + s1 * 26, shoulderY + 34, x + s1 * 38, hipY + 2);
+    arm(x - s1 * 26, shoulderY + 34, x - s1 * 38, hipY + 2);
+  } else {
+    // Garde défensive / dribble
+    arm(x + face * 42, shoulderY + 22, x + face * 56, hipY - 6);
+    arm(x - face * 34, shoulderY + 18, x - face * 48, shoulderY + 42);
+  }
+  // Tête + bandeau + visage
+  const headY = shoulderY - 24, headX = x + lean + face * 2;
+  c.fillStyle = "#f2c094";
+  c.beginPath(); c.arc(headX, headY, 18, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#292524";
+  c.beginPath(); c.arc(headX, headY - 5, 18, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+  c.fillStyle = jersey; c.fillRect(headX - 18, headY - 13, 36, 8);
+  c.fillStyle = "#1f2937";
+  c.beginPath(); c.arc(headX + face * 8, headY + 1, 2.4, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "#7c2d12"; c.lineWidth = 2.4;
+  c.beginPath();
+  if (charging || p.stealAnim > 0) { c.moveTo(headX + face * 6, headY + 10); c.lineTo(headX + face * 14, headY + 10); }
+  else c.arc(headX + face * 7, headY + 6, 6, 0.15 * Math.PI, 0.8 * Math.PI);
+  c.stroke();
+}
+
+/* ---------- Scène du match ---------- */
+function drawDuelScene(c, view, now, dt) {
+  const name1 = playerName(1), name2 = playerName(2);
+  duelFx.ledText = "⚔️ MATCH 1 CONTRE 1  •  " + name1.toUpperCase() + " " + view.scores[1] +
+    " — " + view.scores[2] + " " + name2.toUpperCase() + "  •  " +
+    (view.sudden ? "☠️ MORT SUBITE : PROCHAIN PANIER GAGNE  •  " : "3 MINUTES, QUE LE MEILLEUR GAGNE  •  ");
+  duelFx.jumbotron = [
+    name1 + "  " + view.scores[1] + " — " + view.scores[2] + "  " + name2,
+    view.sudden ? "☠️ MORT SUBITE" : "⏱ " + formatClock(view.timeLeft) + "   •   Possession : " + Math.ceil(view.shotClock) + " s",
+  ];
+  duelFx.ball = view.ball;
+  // Traînée du ballon
+  if (view.ball.state === "flying" || view.ball.state === "dunk") {
+    duelFx.trail.push({ x: view.ball.x, y: view.ball.y });
+    if (duelFx.trail.length > 14) duelFx.trail.shift();
+  } else duelFx.trail = [];
+  c.save(); applyCamera(c, duelFx, now);
+  drawArena(c, duelFx, now, true);
+  drawHoop(c, duelFx);
+  // Horloge de possession au-dessus du panneau
+  if (view.phase === "play" && view.ball.state === "held") {
+    const urgent = view.shotClock <= 5;
+    c.fillStyle = urgent ? "#dc2626" : "rgba(3,7,18,0.85)";
+    roundRect(c, DUEL.RIM_X - 34, DUEL.RIM_Y - 128, 68, 34, 8); c.fill();
+    c.strokeStyle = "#fbbf24"; c.lineWidth = 2.5; roundRect(c, DUEL.RIM_X - 34, DUEL.RIM_Y - 128, 68, 34, 8); c.stroke();
+    c.fillStyle = "#ffffff"; c.font = "900 23px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(Math.ceil(view.shotClock)), DUEL.RIM_X, DUEL.RIM_Y - 110);
+  }
+  const holder = view.ball.state === "held" ? view.ball.holder : 0;
+  const order = holder === 1 ? [2, 1] : [1, 2];
+  for (const slot of order) {
+    const p = view.players[slot];
+    drawAthlete(c, p, slot, playerName(slot), {
+      hasBall: holder === slot, reflection: true,
+      showGauge: p.charge >= 0 && (state.demo || slot === state.mySlot || true),
+      perfectPower: duelPerfectPower(view, slot),
+    }, now);
+  }
+  drawBall(c, duelFx);
+  drawFx(c, duelFx, dt);
+  // Bandeau mort subite / remise en jeu
+  if (view.sudden && view.phase !== "finished") {
+    c.fillStyle = "rgba(153,27,27," + (0.75 + Math.sin(now / 180) * 0.2) + ")";
+    roundRect(c, W / 2 - 215, 150, 430, 44, 22); c.fill();
+    c.fillStyle = "#ffffff"; c.font = "900 24px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("☠️ MORT SUBITE — PROCHAIN PANIER GAGNE !", W / 2, 173);
+  } else if (view.phase === "check") {
+    c.fillStyle = "rgba(3,7,18,0.78)";
+    roundRect(c, W / 2 - 240, 150, 480, 44, 22); c.fill();
+    c.fillStyle = "#fde68a"; c.font = "900 23px system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("🏀 Remise en jeu — balle à " + playerName(view.possession), W / 2, 173);
+  }
+  c.restore();
+}
+function formatClock(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
+
+/* ---------- Effets des événements du match ---------- */
+function onDuelEvents(events) {
+  for (const ev of events || []) {
+    const mine = ev.slot === state.mySlot;
+    if (ev.type === "score" || ev.type === "dunk") {
+      scoreFx(duelFx, ev.points >= 3 ? 3 : 1);
+      const pop = duelFx.popups[duelFx.popups.length - 1];
+      if (pop) {
+        pop.text = ev.type === "dunk" ? "DUNK ! +" + ev.points : "+" + ev.points + (ev.points === 3 ? " 🎯" : "");
+        pop.big = ev.type === "dunk" || ev.points === 3;
+      }
+      if (ev.type === "dunk") {
+        duelFx.shake = 13; duelFx.zoom = 1; duelFx.zoomX = DUEL.RIM_X - 60; duelFx.zoomY = DUEL.RIM_Y + 40;
+        state.duelSlowmo = 0.55;
+        announce(mine ? "💥 DUNK ! Tu écrases l'arceau !" : "💥 DUNK de " + playerName(ev.slot) + " !", "gold");
+        burst(duelFx, DUEL.RIM_X, DUEL.RIM_Y, ["#f59e0b", "#ef4444", "#ffffff", "#fbbf24"], 52, 380);
+      } else if (ev.points === 3) {
+        announce(mine ? "🎯 3 POINTS ! De loin !" : "🎯 3 POINTS pour " + playerName(ev.slot) + " !", "gold");
+      } else {
+        announce(mine ? "🏀 Panier ! +2" : "🏀 Panier de " + playerName(ev.slot) + " (+2)");
+      }
+    } else if (ev.type === "steal") {
+      announce(mine ? "🖐️ INTERCEPTION ! À toi le ballon !" : "🖐️ " + playerName(ev.slot) + " t'a volé le ballon !", "blue");
+      burst(duelFx, duelDisplayState() ? duelDisplayState().players[ev.slot].x : 480, DUEL.GROUND - 110,
+        ["#93c5fd", "#ffffff", "#2563eb"], 22, 240);
+    } else if (ev.type === "block") {
+      announce(mine ? "🧱 CONTRE ! Pas chez moi !" : "🧱 CONTRE de " + playerName(ev.slot) + " !", "blue");
+      duelFx.shake = Math.max(duelFx.shake, 8);
+    } else if (ev.type === "sudden") {
+      announce("☠️ MORT SUBITE ! Le prochain panier gagne !", "gold");
+      duelFx.crowdExcite = 1;
+    } else if (ev.type === "shotclock") {
+      announce("⏱️ Horloge de possession écoulée ! Balle à " + playerName(ev.slot), "blue");
+    } else if (ev.type === "out") {
+      announce("↗️ Ballon sorti ! Remise en jeu pour " + playerName(ev.slot), "blue");
+    } else if (ev.type === "win") {
+      duelFx.crowdExcite = 1; duelFx.flash = 1;
+      duelFx.zoom = 1; duelFx.zoomX = duelDisplayState() ? duelDisplayState().players[ev.slot].x : 480; duelFx.zoomY = 340;
+      burst(duelFx, 480, 240, ["#f59e0b", "#22c55e", "#3b82f6", "#ec4899", "#ffffff"], 90, 460);
+    }
+  }
+}
+
+/* ---------- Boucle du match (appelée par frame) ---------- */
+function updateDuelFrame(now, dt) {
+  const inCountdown = Date.now() < state.startAt;
+  if (state.isHost || state.demo) {
+    if (!inCountdown && duelSim) {
+      let simDt = dt;
+      if (state.duelSlowmo > 0) { state.duelSlowmo -= dt; simDt = dt * 0.35; }
+      const inputs = { 1: emptyDuelInput(), 2: emptyDuelInput() };
+      inputs[state.mySlot] = consumeLocalInput();
+      if (state.demo) {
+        inputs[2] = duelAiInput(duelSim, 2, simDt, duelAiMem);
+      } else if (guestInputState) {
+        inputs[2] = {
+          left: !!guestInputState.left, right: !!guestInputState.right,
+          shootHeld: !!guestInputState.shootHeld,
+          jump: guestPendingEdges.jump, steal: guestPendingEdges.steal,
+          shootPressed: guestPendingEdges.shootPressed, shootReleased: guestPendingEdges.shootReleased,
+        };
+        guestPendingEdges = { jump: false, steal: false, shootPressed: false, shootReleased: false };
+      }
+      // Pas fixe pour une physique stable
+      let remaining = simDt;
+      while (remaining > 0) {
+        const step = Math.min(1 / 60, remaining);
+        stepDuel(duelSim, inputs, step);
+        // Les arêtes ne doivent agir qu'au premier sous-pas
+        inputs[1].jump = inputs[1].steal = inputs[1].shootPressed = inputs[1].shootReleased = false;
+        inputs[2].jump = inputs[2].steal = inputs[2].shootPressed = inputs[2].shootReleased = false;
+        remaining -= step;
+      }
+      const evts = duelSim.events.splice(0, duelSim.events.length);
+      pendingDuelEvents.push(...evts);
+      onDuelEvents(evts);
+      syncDuelScores(duelSim);
+      if (!state.demo) maybeBroadcastDuelSnapshot(now);
+      if (duelSim.phase === "finished" && !duelFinishedHandled) finishDuel(duelSim.winner);
+    }
+    if (duelSim) drawDuelScene(ctx, duelSim, now, dt);
+  } else {
+    // Invité : interpolation des snapshots + prédiction de mon déplacement
+    interpolateDuelView(now, dt);
+    if (duelView) {
+      if (predictedX !== null && state.mode === "playing") {
+        const dir = (localInput.right ? 1 : 0) - (localInput.left ? 1 : 0);
+        predictedX = duelClamp(predictedX + dir * DUEL.SPEED * dt, 42, DUEL.W - 42);
+        const authX = duelView.players[state.mySlot].x;
+        if (Math.abs(predictedX - authX) > 90) predictedX = authX;
+        else predictedX += (authX - predictedX) * Math.min(1, dt * 7);
+        duelView.players[state.mySlot].x = predictedX;
+        if (dir !== 0) duelView.players[state.mySlot].face = dir;
+      }
+      drawDuelScene(ctx, duelView, now, dt);
+    }
+  }
+}
+function emptyDuelInput() {
+  return { left: false, right: false, jump: false, shootHeld: false, shootPressed: false, shootReleased: false, steal: false };
+}
+function syncDuelScores(view) {
+  state.myScore = view.scores[state.mySlot];
+  state.oppScore = view.scores[state.mySlot === 1 ? 2 : 1];
+  updateHud();
+}
+let lastSnapSentAt = 0;
+let duelSnapSeq = 0;
+function maybeBroadcastDuelSnapshot(now) {
+  if (now - lastSnapSentAt < 50) return;   // ~20 snapshots/s
+  lastSnapSentAt = now;
+  duelSnapSeq += 1;
+  const snap = duelSnapshot(duelSim, duelSnapSeq);
+  snap.events = pendingDuelEvents.splice(0, pendingDuelEvents.length);
+  snap.matchId = state.matchId;
+  broadcast("duel-state", snap);
+}
+function onDuelSnapshot(payload) {
+  if (!payload || payload.matchId !== state.matchId || state.isHost) return;
+  if (Number.isFinite(payload.seq) && payload.seq <= duelLastSnapSeq) return;
+  duelLastSnapSeq = payload.seq || duelLastSnapSeq + 1;
+  duelSnapBuffer.push({ at: performance.now(), snap: payload });
+  if (duelSnapBuffer.length > 4) duelSnapBuffer.shift();
+  if (!duelView) duelView = createDuelState();
+  const events = applyDuelSnapshot(duelView, payload);
+  if (predictedX === null) predictedX = duelView.players[state.mySlot].x;
+  onDuelEvents(events);
+  syncDuelScores(duelView);
+  if (duelView.phase === "finished" && !duelFinishedHandled) finishDuel(duelView.winner);
+}
+function interpolateDuelView(now, dt) {
+  if (!duelView || duelSnapBuffer.length < 2) return;
+  const target = now - 100;   // 100 ms de tampon d'interpolation
+  let a = duelSnapBuffer[0], b = duelSnapBuffer[duelSnapBuffer.length - 1];
+  for (let i = 0; i < duelSnapBuffer.length - 1; i++) {
+    if (duelSnapBuffer[i].at <= target && duelSnapBuffer[i + 1].at >= target) {
+      a = duelSnapBuffer[i]; b = duelSnapBuffer[i + 1]; break;
+    }
+  }
+  if (b.at <= a.at) return;
+  const t = duelClamp((target - a.at) / (b.at - a.at), 0, 1);
+  // Positions interpolées entre les 2 snapshots (le reste vient du plus récent, déjà appliqué)
+  const lerp = (u, v) => u + (v - u) * t;
+  duelView.players[1].x = lerp(a.snap.p1[0], b.snap.p1[0]);
+  duelView.players[1].y = lerp(a.snap.p1[1], b.snap.p1[1]);
+  duelView.players[2].x = lerp(a.snap.p2[0], b.snap.p2[0]);
+  duelView.players[2].y = lerp(a.snap.p2[1], b.snap.p2[1]);
+  duelView.ball.x = lerp(a.snap.ball[0], b.snap.ball[0]);
+  duelView.ball.y = lerp(a.snap.ball[1], b.snap.ball[1]);
+  duelView.timeLeft = lerp(a.snap.timeLeft, b.snap.timeLeft) / 10;
+  duelView.shotClock = lerp(a.snap.shotClock, b.snap.shotClock) / 10;
+}
+function sendDuelInput(force) {
+  if (state.demo || state.isHost || state.gameMode !== "duel") return;
+  broadcast("duel-input", {
+    slot: state.mySlot, matchId: state.matchId,
+    left: localInput.left, right: localInput.right, shootHeld: localInput.shootHeld,
+    jumpSeq: localEdgeSeqs.jump, stealSeq: localEdgeSeqs.steal,
+    shootPressedSeq: localEdgeSeqs.shootPressed, shootReleasedSeq: localEdgeSeqs.shootReleased,
+  });
+}
+function onDuelInput(payload) {
+  if (!state.isHost || !payload || payload.matchId !== state.matchId || payload.slot === state.mySlot) return;
+  guestInputState = payload;
+  if (!guestEdgeSeqs) {
+    guestEdgeSeqs = {
+      jump: payload.jumpSeq || 0, steal: payload.stealSeq || 0,
+      shootPressed: payload.shootPressedSeq || 0, shootReleased: payload.shootReleasedSeq || 0,
+    };
+    return;
+  }
+  const check = (key, seqKey) => {
+    if (Number.isFinite(payload[seqKey]) && payload[seqKey] > guestEdgeSeqs[key]) {
+      guestEdgeSeqs[key] = payload[seqKey];
+      guestPendingEdges[key] = true;
+    }
+  };
+  check("jump", "jumpSeq"); check("steal", "stealSeq");
+  check("shootPressed", "shootPressedSeq"); check("shootReleased", "shootReleasedSeq");
+}
+function finishDuel(winner) {
+  if (duelFinishedHandled) return;
+  duelFinishedHandled = true;
+  state.duelWinner = winner;
+  const view = duelDisplayState();
+  if (view) syncDuelScores(view);
+  // Dernier snapshot pour que l'invité voie la fin même si un paquet se perd
+  if (state.isHost && !state.demo && duelSim) {
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        duelSnapSeq += 1;
+        const snap = duelSnapshot(duelSim, duelSnapSeq);
+        snap.events = pendingDuelEvents.splice(0, pendingDuelEvents.length);
+        snap.matchId = state.matchId;
+        broadcast("duel-state", snap);
+      }, i * 220);
+    }
+  }
+  clearInterval(duelSnapTimer);
+  state.mode = "result";
+  setTimeout(showResult, 1600);
+}
+function initDuelMatch() {
+  duelSim = (state.isHost || state.demo) ? createDuelState() : null;
+  duelView = state.isHost || state.demo ? null : createDuelState();
+  duelSnapBuffer = []; duelLastSnapSeq = 0; duelSnapSeq = 0;
+  duelAiMem = {}; duelFinishedHandled = false;
+  guestInputState = null;
+  guestEdgeSeqs = null;   // baseline posée au premier paquet reçu
+  guestPendingEdges = { jump: false, steal: false, shootPressed: false, shootReleased: false };
+  predictedX = null;
+  pendingDuelEvents = [];
+  localInput.left = localInput.right = localInput.shootHeld = false;
+  localEdges.jump = localEdges.steal = localEdges.shootPressed = localEdges.shootReleased = false;
+  duelFx.popups = []; duelFx.particles = []; duelFx.trail = [];
+  duelFx.shake = 0; duelFx.zoom = 0; duelFx.flash = 0; duelFx.netAnim = 0;
+  clearInterval(duelSnapTimer);
+  if (!state.demo && !state.isHost) {
+    // Battement d'entrées de l'invité (~11/s) même sans changement
+    duelSnapTimer = setInterval(() => { if (state.mode === "playing") sendDuelInput(); }, 90);
+  }
+}
+
+/* ---------- Contrôles clavier + tactile du match ---------- */
+const DUEL_KEYS = {
+  ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
+};
+window.addEventListener("keydown", (evt) => {
+  if (!duelActive() || state.mode !== "playing") return;
+  const dir = DUEL_KEYS[evt.code];
+  if (dir) { evt.preventDefault(); if (!localInput[dir]) { localInput[dir] = true; sendDuelInput(true); } return; }
+  if (evt.code === "ArrowUp" || evt.code === "KeyW") { evt.preventDefault(); if (!evt.repeat) pressEdge("jump"); }
+  else if (evt.code === "Space" || evt.code === "ArrowDown" || evt.code === "KeyS") {
+    evt.preventDefault();
+    if (!evt.repeat && !localInput.shootHeld) { localInput.shootHeld = true; pressEdge("shootPressed"); }
+  } else if (evt.code === "KeyE" || evt.code === "ShiftLeft" || evt.code === "ShiftRight") {
+    if (!evt.repeat) pressEdge("steal");
+  }
+});
+window.addEventListener("keyup", (evt) => {
+  const dir = DUEL_KEYS[evt.code];
+  if (dir) { localInput[dir] = false; sendDuelInput(true); return; }
+  if (evt.code === "Space" || evt.code === "ArrowDown" || evt.code === "KeyS") {
+    if (localInput.shootHeld) { localInput.shootHeld = false; pressEdge("shootReleased"); }
+  }
+});
+function bindTouchButton(id, onDown, onUp) {
+  const el = $(id);
+  const down = (evt) => { evt.preventDefault(); el.classList.add("pressed"); onDown(); };
+  const up = (evt) => { evt.preventDefault(); el.classList.remove("pressed"); if (onUp) onUp(); };
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("pointerleave", up);
+  el.addEventListener("contextmenu", (evt) => evt.preventDefault());
+}
+bindTouchButton("tc-left", () => { localInput.left = true; sendDuelInput(true); }, () => { localInput.left = false; sendDuelInput(true); });
+bindTouchButton("tc-right", () => { localInput.right = true; sendDuelInput(true); }, () => { localInput.right = false; sendDuelInput(true); });
+bindTouchButton("tc-jump", () => pressEdge("jump"));
+bindTouchButton("tc-steal", () => pressEdge("steal"));
+bindTouchButton("tc-shoot",
+  () => { if (!localInput.shootHeld) { localInput.shootHeld = true; pressEdge("shootPressed"); } },
+  () => { if (localInput.shootHeld) { localInput.shootHeld = false; pressEdge("shootReleased"); } });
+
+/* ============================================================
    Multijoueur Supabase Realtime (presence + broadcast)
    Synchro du mini-terrain adverse, économe en messages :
    - "aim"   : visée en cours, throttlée (~11/s) pendant le glisser
@@ -1227,13 +2371,22 @@ function presencePlayers() {
   Object.values(raw).forEach((entries) => {
     (entries || []).forEach((e) => {
       if (e && e.clientId && !list.some((p) => p.clientId === e.clientId)) {
-        list.push({ clientId: e.clientId, name: cleanName(e.name) || "Joueur", slot: e.slot === 2 ? 2 : 1, joinedAt: e.joinedAt || 0 });
+        list.push({ clientId: e.clientId, name: cleanName(e.name) || "Joueur", slot: e.slot === 2 ? 2 : 1, joinedAt: e.joinedAt || 0, mode: e.mode === "duel" ? "duel" : "shootout" });
       }
     });
   });
   return list;
 }
+function modeLabel(mode) {
+  return mode === "duel" ? "⚔️ Match 1 contre 1 — 3 minutes" : "🏀 Concours de tirs — 1 minute";
+}
+function refreshLobbyMode() {
+  const el = $("lobby-mode");
+  el.textContent = modeLabel(state.gameMode);
+  el.classList.toggle("duel", state.gameMode === "duel");
+}
 function refreshLobby() {
+  refreshLobbyMode();
   const host = state.players.find((p) => p.slot === 1);
   const guest = state.players.find((p) => p.slot === 2);
   const s1 = $("slot-1"), s2 = $("slot-2");
@@ -1262,7 +2415,12 @@ function onPresenceSync() {
     if (!state.opponentGone) {
       state.opponentGone = true;
       const note = "⚠️ " + opp.name + " s'est déconnecté.";
-      if (state.mode === "playing" || state.mode === "countdown") {
+      if ((state.mode === "playing" || state.mode === "countdown") && state.gameMode === "duel" && !duelFinishedHandled) {
+        const b = $("game-banner"); b.textContent = note + " Victoire par forfait !"; b.classList.add("show");
+        if (duelSim) { duelSim.phase = "finished"; duelSim.winner = state.mySlot; }
+        if (duelView) { duelView.phase = "finished"; duelView.winner = state.mySlot; }
+        finishDuel(state.mySlot);
+      } else if (state.mode === "playing" || state.mode === "countdown") {
         const b = $("game-banner"); b.textContent = note + " Tu peux finir ta minute tranquillement."; b.classList.add("show");
       } else if (state.mode === "result") {
         const b = $("result-banner"); b.textContent = note + " La revanche ne pourra pas démarrer sans lui."; b.classList.add("show");
@@ -1283,7 +2441,8 @@ function hostStartMatch() {
   const payload = {
     matchId: state.roomCode + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
     startAt: Date.now() + COUNTDOWN_MS,
-    duration: GAME_DURATION_MS,
+    duration: state.gameMode === "duel" ? DUEL.DURATION * 1000 : GAME_DURATION_MS,
+    mode: state.gameMode,
     players: state.players.map((p) => ({ slot: p.slot, name: p.name })),
   };
   broadcast("start", payload);
@@ -1298,6 +2457,8 @@ function beginMatch(payload) {
       clientId: (state.players.find((k) => k.slot === p.slot) || {}).clientId || "",
     }));
   }
+  state.gameMode = payload.mode === "duel" ? "duel" : "shootout";
+  state.duelWinner = 0;
   state.matchId = payload.matchId;
   state.startAt = Number(payload.startAt) || (Date.now() + COUNTDOWN_MS);
   state.endAt = state.startAt + (Number(payload.duration) || GAME_DURATION_MS);
@@ -1315,7 +2476,15 @@ function beginMatch(payload) {
     resetBall(court);
   });
   randomHoop(myCourt);
-  $("opp-panel").classList.toggle("hidden", state.demo);
+  if (state.gameMode === "duel") initDuelMatch();
+  $("opp-panel").classList.toggle("hidden", state.demo || state.gameMode === "duel");
+  document.body.classList.toggle("duel-playing", state.gameMode === "duel");
+  document.querySelector("#hud-timer .lab").textContent = state.gameMode === "duel" ? "TEMPS" : "SECONDES";
+  $("game-hint").textContent = state.gameMode === "duel"
+    ? (window.matchMedia && window.matchMedia("(pointer: coarse)").matches
+      ? "⚔️ ◀ ▶ pour bouger, ⬆ sauter, maintiens 🏀 TIR puis relâche dans la zone verte ! 🖐️ pour voler/contrer. De près en sautant : DUNK !"
+      : "⚔️ Flèches ou A/D pour bouger, W/↑ sauter, maintiens Espace pour charger le tir et relâche dans la zone verte ! E pour voler/contrer. De près en sautant : DUNK !")
+    : "🎯 Glisse ton doigt (ou ta souris) vers le panier, puis relâche pour tirer ! 🔥 3 paniers d'affilée = paniers à 3 points.";
   $("game-banner").classList.remove("show");
   $("hud-timer").classList.remove("urgent");
   $("count-overlay").classList.remove("hidden");
@@ -1323,7 +2492,7 @@ function beginMatch(payload) {
   show("game");
   updateHud();
   startRenderLoop();
-  if (!state.demo) {
+  if (!state.demo && state.gameMode === "shootout") {
     // Donner tout de suite ma position de panier à l'adversaire + resynchro périodique
     setTimeout(() => broadcastScoreEvent("state", {}), 350);
     clearInterval(state.syncTimer);
@@ -1341,20 +2510,31 @@ function finishMatch() {
   setTimeout(showResult, state.demo ? 250 : 900);
 }
 function showResult() {
-  const name1 = playerName(1), name2 = state.demo ? "—" : playerName(2);
+  const name1 = playerName(1), name2 = state.demo && !state.duelAI ? "—" : playerName(2);
   const s1 = state.mySlot === 1 ? state.myScore : state.oppScore;
   const s2 = state.mySlot === 2 ? state.myScore : state.oppScore;
   $("fs-name1").textContent = name1;
   $("fs-name2").textContent = name2;
   $("fs-score1").textContent = s1;
-  $("fs-score2").textContent = state.demo ? "·" : s2;
+  $("fs-score2").textContent = state.demo && !state.duelAI ? "·" : s2;
   $("fs-1").classList.toggle("win", !state.demo && s1 > s2);
   $("fs-2").classList.toggle("win", !state.demo && s2 > s1);
   $("result-banner").classList.remove("show");
+  const rm = $("result-mode");
+  rm.textContent = modeLabel(state.gameMode) + (state.demo && state.gameMode === "duel" ? " (contre l'IA)" : "");
+  rm.classList.toggle("duel", state.gameMode === "duel");
+  document.body.classList.remove("duel-playing");
   $("btn-rematch").disabled = false;
   $("btn-rematch").textContent = state.demo ? "🔁 Rejouer" : "🔁 Revanche";
 
-  if (state.demo) {
+  if (state.demo && state.gameMode === "duel") {
+    const iWon = state.duelWinner === 1;
+    $("result-emoji").textContent = iWon ? "🏆" : "🤖";
+    $("result-title").textContent = iWon ? "Tu as battu l'IA, " + name1 + " ! 🎉" : "L'IA gagne le match… revanche ?";
+    $("result-note").textContent = "Score final : " + s1 + " – " + s2 + " points. Match solo contre l'IA : ce score n'entre pas au classement. Crée un salon pour affronter un vrai joueur !";
+    $("fs-1").classList.toggle("win", s1 > s2);
+    $("fs-2").classList.toggle("win", s2 > s1);
+  } else if (state.demo) {
     $("result-emoji").textContent = "🏀";
     $("result-title").textContent = "Tu as marqué " + state.myScore + " point" + (state.myScore > 1 ? "s" : "") + " en 1 minute !";
     $("result-note").textContent = "Meilleur combo : x" + state.myBestStreak +
@@ -1365,8 +2545,11 @@ function showResult() {
     $("result-title").textContent = "Égalité " + s1 + " – " + s2 + " !";
     $("result-note").textContent = "Personne ne gagne cette fois… une revanche pour départager ?";
   } else {
-    const winnerName = s1 > s2 ? name1 : name2;
-    const iWon = (state.mySlot === 1 && s1 > s2) || (state.mySlot === 2 && s2 > s1);
+    const winnerSlot = state.gameMode === "duel" && state.duelWinner ? state.duelWinner : (s1 > s2 ? 1 : 2);
+    const winnerName = winnerSlot === 1 ? name1 : name2;
+    const iWon = state.mySlot === winnerSlot;
+    $("fs-1").classList.toggle("win", winnerSlot === 1);
+    $("fs-2").classList.toggle("win", winnerSlot === 2);
     $("result-emoji").textContent = iWon ? "🏆" : "😢";
     $("result-title").textContent = iWon ? "Tu as gagné, " + winnerName + " ! 🎉" : winnerName + " gagne la partie !";
     $("result-note").textContent = "Score final : " + s1 + " – " + s2 + " points. Le résultat est ajouté au classement.";
@@ -1378,8 +2561,8 @@ async function saveResult(s1, s2) {
   if (state.demo || !state.isHost || state.resultSaved || !ONLINE || !state.matchId) return;
   state.resultSaved = true;
   const rows = [
-    { match_id: state.matchId, slot: 1, player_name: playerName(1), baskets: Math.min(200, s1), won: s1 > s2 },
-    { match_id: state.matchId, slot: 2, player_name: playerName(2), baskets: Math.min(200, s2), won: s2 > s1 },
+    { match_id: state.matchId, slot: 1, player_name: playerName(1), baskets: Math.min(200, s1), won: state.gameMode === "duel" && state.duelWinner ? state.duelWinner === 1 : s1 > s2 },
+    { match_id: state.matchId, slot: 2, player_name: playerName(2), baskets: Math.min(200, s2), won: state.gameMode === "duel" && state.duelWinner ? state.duelWinner === 2 : s2 > s1 },
   ];
   try {
     const { error } = await supabaseClient
@@ -1467,6 +2650,8 @@ function onOppAim(payload) {
 
 /* ---------------- Entrer dans un salon ---------------- */
 async function enterRoom(code, asHost) {
+  state.gameMode = asHost ? state.selectedMode : "shootout";
+  state.duelAI = false;
   state.roomCode = code;
   state.isHost = asHost;
   state.mySlot = asHost ? 1 : 2;
@@ -1508,7 +2693,11 @@ async function enterRoom(code, asHost) {
       setMsg($("home-msg"), "L'hôte de ce salon est parti. Demande-lui un nouveau lien !", "error");
       return;
     }
-    await channel.track({ clientId, name: state.myName, slot: state.mySlot, joinedAt: Date.now() });
+    if (!asHost) {
+      const host = existing.find((p) => p.slot === 1);
+      if (host) state.gameMode = host.mode || "shootout";
+    }
+    await channel.track({ clientId, name: state.myName, slot: state.mySlot, joinedAt: Date.now(), mode: state.gameMode });
     state.mode = "lobby";
     $("lobby-code").textContent = state.roomCode;
     $("share-url").value = shareLink(state.roomCode);
@@ -1531,6 +2720,8 @@ async function enterRoom(code, asHost) {
     .on("broadcast", { event: "hoop" }, ({ payload }) => {
       if (payload && payload.matchId === state.matchId && payload.slot !== state.mySlot) applyOppHoop(payload.hoop);
     })
+    .on("broadcast", { event: "duel-state" }, ({ payload }) => onDuelSnapshot(payload))
+    .on("broadcast", { event: "duel-input" }, ({ payload }) => onDuelInput(payload))
     .on("broadcast", { event: "rematch" }, ({ payload }) => {
       if (payload && payload.matchId === state.matchId) onRematchVote(payload.clientId);
     })
@@ -1551,6 +2742,7 @@ async function leaveChannel() {
   const ch = state.channel;
   state.channel = null;
   clearInterval(state.syncTimer);
+  clearInterval(duelSnapTimer);
   if (ch) {
     try { await ch.untrack(); } catch (e) {}
     try { await supabaseClient.removeChannel(ch); } catch (e) {}
@@ -1560,6 +2752,8 @@ async function goHome() {
   await leaveChannel();
   state.mode = "home";
   state.demo = false;
+  state.duelAI = false;
+  document.body.classList.remove("duel-playing");
   state.matchId = null;
   state.players = [];
   myCourt.drag = null;
@@ -1572,6 +2766,7 @@ async function goHome() {
 function startDemo() {
   if (!validName()) return;
   state.demo = true;
+  state.duelAI = false;
   state.isHost = true;
   state.mySlot = 1;
   state.players = [{ slot: 1, name: state.myName, clientId }];
@@ -1580,7 +2775,34 @@ function startDemo() {
     startAt: Date.now() + COUNTDOWN_MS,
     duration: GAME_DURATION_MS,
     players: [{ slot: 1, name: state.myName }],
+    mode: "shootout",
   });
+}
+function startDemoDuel() {
+  if (!validName()) return;
+  state.demo = true;
+  state.duelAI = true;
+  state.isHost = true;
+  state.mySlot = 1;
+  state.players = [
+    { slot: 1, name: state.myName, clientId },
+    { slot: 2, name: "IA 🤖", clientId: "ai" },
+  ];
+  beginMatch({
+    matchId: "demo-duel-" + Date.now(),
+    startAt: Date.now() + COUNTDOWN_MS,
+    duration: DUEL.DURATION * 1000,
+    players: [{ slot: 1, name: state.myName }, { slot: 2, name: "IA 🤖" }],
+    mode: "duel",
+  });
+}
+function selectMode(mode) {
+  state.selectedMode = mode;
+  $("mode-shootout").classList.toggle("selected", mode === "shootout");
+  $("mode-duel").classList.toggle("selected", mode === "duel");
+  $("mode-shootout").setAttribute("aria-checked", mode === "shootout" ? "true" : "false");
+  $("mode-duel").setAttribute("aria-checked", mode === "duel" ? "true" : "false");
+  try { localStorage.setItem("basket1v1-mode", mode); } catch (e) {}
 }
 
 /* ---------------- Boutons ---------------- */
@@ -1603,6 +2825,9 @@ $("btn-join").addEventListener("click", async () => {
   await enterRoom(code, false);
 });
 $("btn-demo").addEventListener("click", startDemo);
+$("btn-demo-duel").addEventListener("click", startDemoDuel);
+$("mode-shootout").addEventListener("click", () => selectMode("shootout"));
+$("mode-duel").addEventListener("click", () => selectMode("duel"));
 $("btn-copy").addEventListener("click", async () => {
   const input = $("share-url");
   try {
@@ -1617,7 +2842,7 @@ $("btn-copy").addEventListener("click", async () => {
 $("btn-leave-lobby").addEventListener("click", goHome);
 $("btn-home").addEventListener("click", goHome);
 $("btn-rematch").addEventListener("click", () => {
-  if (state.demo) { startDemo(); return; }
+  if (state.demo) { if (state.duelAI) startDemoDuel(); else startDemo(); return; }
   if (state.mode !== "result") return;
   broadcast("rematch", { clientId, matchId: state.matchId });
   onRematchVote(clientId);
@@ -1632,6 +2857,8 @@ window.addEventListener("beforeunload", () => { if (state.channel) state.channel
   try {
     const saved = localStorage.getItem("basket1v1-pseudo");
     if (saved) $("pseudo").value = saved;
+    const savedMode = localStorage.getItem("basket1v1-mode");
+    if (savedMode === "duel" || savedMode === "shootout") selectMode(savedMode);
   } catch (e) {}
   const params = new URLSearchParams(location.search);
   const room = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
